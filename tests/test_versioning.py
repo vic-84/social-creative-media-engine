@@ -33,7 +33,13 @@ class VersioningTests(unittest.TestCase):
         work = workdir("update")
         cur, new = work / "actual", work / "nueva"
         for d in (cur, new):
-            shutil.copytree(SKILL, d, ignore=shutil.ignore_patterns("__pycache__", "tests", "references"))
+            shutil.copytree(SKILL, d, ignore=shutil.ignore_patterns("__pycache__", "tests", "references", ".git"))
+        # Regresión: una instalación por `git clone` trae .git con objetos de solo lectura; el gestor no debe tocarlos.
+        git_obj = cur / ".git" / "objects" / "ab" / "objeto"
+        git_obj.parent.mkdir(parents=True)
+        git_obj.write_text("x", encoding="utf-8")
+        import os, stat
+        os.chmod(git_obj, stat.S_IREAD)
         (new / "VERSION").write_text("1.0.1\n", encoding="utf-8")
         (new / "CHANGELOG-extra.md").write_text("nuevo", encoding="utf-8")
         plan = versioning.plan_update(new, cur)
@@ -43,8 +49,11 @@ class VersioningTests(unittest.TestCase):
         self.assertEqual((cur / "VERSION").read_text(encoding="utf-8").strip(), plan["current"])  # nada aplicado aún
         res = versioning.apply_update(new, cur, work / "backups")
         self.assertEqual((cur / "VERSION").read_text(encoding="utf-8").strip(), "1.0.1")
+        self.assertFalse(any(".git" in f for f in plan["added"] + plan["changed"] + plan["removed"]))
         back = versioning.rollback_update(res["backup"], cur)
         self.assertEqual(back["version"], plan["current"])
+        self.assertTrue(git_obj.exists(), "el rollback no debe borrar .git")
+        os.chmod(git_obj, stat.S_IWRITE | stat.S_IREAD)
 
     def test_skill_versions(self):
         v = versioning.skill_versions()

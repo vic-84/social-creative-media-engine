@@ -25,7 +25,8 @@ test: tests/test_validate.py
 3. **Visual:** continuidad de sujetos y paleta (M36), texto dentro del margen seguro, legibilidad a tamaño teléfono, sin logos ajenos.
 4. **Técnico:** dimensiones, duración, fps, audio presente, niveles (`scme.py validate-deliverables`).
 5. **Archivos:** existen, hash coincide, manifest completo, procedencia y licencia.
-6. Lo que solo un humano puede juzgar (estética, tono, verdad de un pedido) queda `revision_humana` con lo que hay que mirar: primer cuadro, punto de giro y resultado en el teléfono.
+6. Revisión independiente: si hay subagentes, `scme-revisor-guion` (guion) y `scme-revisor-visual` (imágenes y fotogramas) revisan con ojos frescos; sus dictámenes entran al informe.
+7. Lo que solo un humano puede juzgar (estética, tono, verdad de un pedido) queda `revision_humana` con lo que hay que mirar: primer cuadro, punto de giro y resultado en el teléfono.
 
 **Fallback.** Si un chequeo automático no puede ejecutarse (falta FFprobe), queda `revision_humana` con el motivo, nunca `ok`.
 

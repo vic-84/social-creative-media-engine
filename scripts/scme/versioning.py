@@ -65,11 +65,19 @@ def skill_versions() -> dict:
     return {"skill": VERSION, "modules": {m["id"]: m["version"] for m in reg["modules"]}, "project_schema": PROJECT_SCHEMA}
 
 
+IGNORED_PARTS = {"__pycache__", ".git", ".scme-private", "results", ".scme-backups"}
+
+
+def _skill_files(base: Path):
+    """Archivos de la skill sin metadatos de git, datos privados ni temporales (una instalación por `git clone` trae `.git`)."""
+    return [p for p in Path(base).rglob("*") if p.is_file() and not (set(p.relative_to(base).parts) & IGNORED_PARTS)]
+
+
 def plan_update(new_skill_dir, current_dir=SKILL_ROOT) -> dict:
     """Compara una versión nueva de la skill con la instalada, sin aplicar nada."""
     new, cur = Path(new_skill_dir), Path(current_dir)
     def files(base):
-        return {p.relative_to(base).as_posix(): sha256(p) for p in base.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+        return {p.relative_to(base).as_posix(): sha256(p) for p in _skill_files(base)}
     a, b = files(cur), files(new)
     return {"current": (cur / "VERSION").read_text(encoding="utf-8").strip() if (cur / "VERSION").exists() else None,
             "new": (new / "VERSION").read_text(encoding="utf-8").strip() if (new / "VERSION").exists() else None,
@@ -83,9 +91,8 @@ def apply_update(new_skill_dir, current_dir, backup_dir) -> dict:
     backup_dir.mkdir(parents=True, exist_ok=True)
     zpath = backup_dir / f"social-creative-media-engine-{plan['current']}-backup.zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
-        for p in Path(current_dir).rglob("*"):
-            if p.is_file() and "__pycache__" not in p.parts:
-                z.write(p, p.relative_to(current_dir).as_posix())
+        for p in _skill_files(current_dir):
+            z.write(p, Path(p).relative_to(current_dir).as_posix())
     for relpath in plan["added"] + plan["changed"]:
         dst = Path(current_dir) / relpath
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -97,9 +104,8 @@ def apply_update(new_skill_dir, current_dir, backup_dir) -> dict:
 
 def rollback_update(backup_zip, current_dir) -> dict:
     current_dir = Path(current_dir)
-    for p in list(current_dir.rglob("*")):
-        if p.is_file():
-            p.unlink()
+    for p in _skill_files(current_dir):  # nunca toca .git ni datos privados
+        p.unlink()
     with zipfile.ZipFile(backup_zip) as z:
         z.extractall(current_dir)
     return {"restored_from": str(backup_zip), "version": (current_dir / "VERSION").read_text(encoding="utf-8").strip()}

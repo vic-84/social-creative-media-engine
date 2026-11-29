@@ -25,7 +25,7 @@ test: tests/test_comfyui.py
 3. Generar a la proporción de destino (9:16 → 1080×1920; carrusel 4:5 → 1080×1350) o mayor y recortar dentro del margen seguro.
 4. Sin rótulos incrustados si el texto se añade en montaje.
 5. Mantener la biblia visual (M36): mismos descriptores de sujeto y paleta en cada prompt; registrar la semilla.
-6. Revisar cada imagen: anatomía, texto ilegible generado, logos, parecidos con personas reales y que ilustre de verdad la escena; regenerar con otra semilla o descartar. `validate-deliverables` lista cada imagen generada como revisión humana.
+6. Revisar cada imagen: anatomía, texto ilegible generado, logos, parecidos con personas reales y que ilustre de verdad la escena; regenerar con otra semilla o descartar. `scme.py review-visual` prepara la revisión y el subagente `scme-revisor-visual` (o tú, con la misma lista) escribe `review/visual-review.json`; sin dictamen, `validate-deliverables` lista cada imagen generada como revisión humana, y con dictamen `regenerar` bloquea la entrega.
 7. Diagramas y procesos científicos (`visual.kind: diagrama`) no se generan con IA: los modelos producen imágenes plausibles pero no exactas (en la prueba real, Flux schnell dibujó un vaso en lugar de un prisma con espectro). Usar composición gráfica (Pillow) o render 3D (Blender) y reservar la generación para atmósfera y escenas ilustrativas.
 
 **Fallback.** Sin generador: (a) recursos del usuario, (b) composiciones gráficas con Pillow (tarjetas, diagramas, tipografía) marcadas `origin: composed`, (c) render 3D con Blender si el estilo lo permite. Se reporta como degradación; nunca se presentan placeholders como imágenes finales.

@@ -54,7 +54,24 @@ def main():
     ap.add_argument("--dest")
     ap.add_argument("--yes", action="store_true", help="aplicar (sin esto es una simulación)")
     ap.add_argument("--verify", action="store_true", help="comparar una instalación existente con esta copia")
+    ap.add_argument("--agents", action="store_true", help="copiar los subagentes opcionales (agents/claude/*.md) a ~/.claude/agents/")
     a = ap.parse_args()
+    if a.agents:
+        src = sorted((SKILL_ROOT / "agents" / "claude").glob("*.md"))
+        dst = Path(a.dest) if a.dest else Path.home() / ".claude" / "agents"
+        plan = {"destination": str(dst), "agents": [p.name for p in src], "applied": False}
+        if a.yes:
+            dst.mkdir(parents=True, exist_ok=True)
+            for p in src:
+                t = dst / p.name
+                if t.exists() and sha256(t) != sha256(p):
+                    shutil.copy2(t, t.with_suffix(f".bak-{time.strftime('%Y%m%d-%H%M%S')}"))
+                shutil.copy2(p, t)
+            plan.update(applied=True, verified=all((dst / p.name).is_file() and sha256(dst / p.name) == sha256(p) for p in src))
+        else:
+            plan["note"] = "Simulación: repite con --yes para copiar."
+        print(json.dumps(plan, ensure_ascii=False, indent=2))
+        return 0
     if a.verify:
         target = destination(a.target, a.dest) if a.target else Path(a.dest)
         print(json.dumps(verify(target), ensure_ascii=False, indent=2))

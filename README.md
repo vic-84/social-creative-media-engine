@@ -4,7 +4,7 @@ Skill para agentes de IA (Claude Code, Codex y otros) que produce contenido para
 
 > *An AI-agent skill (Claude Code, Codex) for end-to-end social media production: researched scripts with 3 hooks, art direction, images, animation, voice, Reel/carousel assembly, validation and metrics — never spends or publishes without explicit approval. Documentation in Spanish (Mexico).*
 
-**Versión:** ver `VERSION` (candidata 1.0.0-rc.2). **Idioma por defecto:** español de México (configurable).
+**Versión:** ver `VERSION` (candidata 1.0.0-rc.3). **Idioma por defecto:** español de México (configurable).
 
 ## Qué hace distinto
 
@@ -43,6 +43,16 @@ En Windows, `~` es `C:\Users\<tu-usuario>`.
 
 Modos: completo (por defecto), investigar, estrategia, guion, imágenes, animaciones, edición, análisis, calendario, carrusel, video. La CLI completa: `python scripts/scme.py -h`.
 
+## Revisores independientes (opcionales, Claude Code)
+
+Tres subagentes que revisan con ojos frescos lo que el agente principal produce: `scme-investigador` (fuentes y research.json validado), `scme-revisor-guion` (gancho, promesa, hechos sin fuente) y `scme-revisor-visual` (texto inventado, si la imagen ilustra la escena, continuidad). Instálalos con:
+
+```bash
+python scripts/install.py --agents --yes
+```
+
+Con `scme.py review-visual` y el revisor visual, una escena marcada `regenerar` bloquea la entrega. En plataformas sin subagentes, el agente principal aplica las mismas listas.
+
 ## Motores opcionales
 
 | Motor | Para qué |
@@ -62,7 +72,7 @@ Sin motores, la skill entrega guiones, planes y paquetes parciales con su estado
 python tests/run_acceptance.py --out ../scme-pruebas
 ```
 
-125 pruebas (unitarias y de aceptación). Las que requieren un motor ausente se omiten con su motivo.
+129 pruebas (unitarias y de aceptación). Las que requieren un motor ausente se omiten con su motivo.
 
 ## Privacidad
 

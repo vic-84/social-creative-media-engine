@@ -76,6 +76,16 @@ Para dudas sobre los 42 módulos: `modules/README.md` (índice) y `modules/regis
 - **Paquete:** fuentes, originales numerados, `manifest.json`, ZIP y MP4 o proyecto editable cuando sea posible. Sin motor: paquete parcial con estado explícito.
 - **Adaptador InkWave (opcional):** `inkwave-1`, salida 1080×1920, suma de segundos = duración, recursos existentes; verificar importación real antes de afirmar compatibilidad (`adapters/inkwave.md`).
 
-## 6. Cierre de cada entrega
+## 6. Revisores independientes (opcionales)
+
+Si la plataforma admite subagentes, delega en ellos; si no, aplica tú las mismas listas. Definiciones para Claude Code en `agents/claude/` (`python scripts/install.py --agents --yes` las copia a `~/.claude/agents/`).
+
+| Cuándo | Subagente | Entrada → salida |
+|---|---|---|
+| La pieza afirma hechos o pide tendencias | `scme-investigador` | tema → `research.json` validado |
+| `validate-plan` pasó | `scme-revisor-guion` | `plan.json` → `review/script-review.json` |
+| Hay imágenes, renders o láminas | `scme-revisor-visual` | `scme.py review-visual` → `review/visual-review.json` (`scme.py review-check`); una imagen `regenerar` bloquea la entrega en `validate-deliverables` |
+
+## 7. Cierre de cada entrega
 
 Termina con un bloque **Estado**: ejecutado · verificado (con el comando o archivo que lo prueba) · pendiente · bloqueado (y por qué) · aprobaciones que faltan. `python scripts/scme.py status <proyecto>` lo genera a partir de checkpoints, manifest y log.

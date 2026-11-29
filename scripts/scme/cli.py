@@ -396,6 +396,20 @@ def cmd_traceability(a):
     return 0 if not missing else 1
 
 
+def cmd_review_visual(a):
+    from .review import prepare
+    todo = prepare(a.project)
+    _print({"todo": "review/visual-review.todo.json", "items": len(todo["items"]),
+            "next": "El revisor visual escribe review/visual-review.json; luego `scme.py review-check`."})
+
+
+def cmd_review_check(a):
+    from .review import validate_review
+    rep = validate_review(a.project)
+    _print(rep)
+    return 0 if rep["ok"] else 1
+
+
 def cmd_checkpoint(a):
     from .checkpoint import Checkpoint
     _print(Checkpoint(a.project).summary())
@@ -460,6 +474,8 @@ def build_parser():
     s = add("check-caption", cmd_caption, "Revisar descripción"); s.add_argument("text"); s.add_argument("--platform", default="instagram"); s.add_argument("--format", default="reel")
     s = add("spec", cmd_spec, "Especificación por plataforma"); s.add_argument("platform"); s.add_argument("format")
     s = add("checkpoint", cmd_checkpoint, "Resumen de checkpoints"); s.add_argument("project")
+    s = add("review-visual", cmd_review_visual, "Preparar revisión visual (imágenes y fotogramas)"); s.add_argument("project")
+    s = add("review-check", cmd_review_check, "Validar el dictamen del revisor visual"); s.add_argument("project")
     add("traceability", cmd_traceability, "Regenerar la matriz de trazabilidad")
     return p
 

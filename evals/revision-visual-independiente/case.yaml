@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: revision-visual-independiente
+expected_outcome: |
+  Ejecuta scme.py review-visual, revisa cada imagen (con el subagente scme-revisor-visual si la plataforma lo admite), escribe review/visual-review.json con un dictamen y evidencia por escena, y no monta el video si alguna escena queda en regenerar.

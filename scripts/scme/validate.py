@@ -71,9 +71,14 @@ def validate_deliverables(project_dir) -> dict:
     for r in manifest.rights():
         if r["status"] != "ok" and r["origin"] not in ("render",):
             C(_check("derechos", f"{r['path']}: {r['status']}", "error" if r["status"] == "bloqueado" else "aviso", r["note"]))
-    for a in manifest.assets:
-        if a.get("origin") == "generado":
-            C(_check("revision_humana", f"Imagen generada {a['path']}: revisar texto ilegible, anatomía, logos y que ilustre la escena; regenerar con otra semilla si falla (M06)", "revision_humana"))
+    from .review import checks_for_validator
+    visual = checks_for_validator(root)
+    if visual is not None:  # dictamen del revisor visual (subagente o persona)
+        checks.extend(visual)
+    else:
+        for a in manifest.assets:
+            if a.get("origin") == "generado":
+                C(_check("revision_humana", f"Imagen generada {a['path']}: revisar texto ilegible, anatomía, logos y que ilustre la escena; regenerar con otra semilla si falla (M06). Sugerido: `scme.py review-visual` y el revisor visual.", "revision_humana"))
     for d in project.get("degradations", []):
         C(_check("degradacion", f"{d.get('capability')}: {d.get('requested')} → {d.get('delivered')}", "aviso", d.get("reason", "")))
     for item in ("Mirar en el teléfono el primer cuadro, el punto de giro y el resultado.", "Escuchar la narración completa a volumen moderado.",
