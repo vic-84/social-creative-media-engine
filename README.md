@@ -21,13 +21,13 @@ Requisito mínimo: Python 3.10+ (solo biblioteca estándar). Los motores son opc
 
 **Claude Code**
 ```bash
-git clone <URL-de-este-repositorio> ~/.claude/skills/social-creative-media-engine
+git clone https://github.com/vic-84/social-creative-media-engine.git ~/.claude/skills/social-creative-media-engine
 ```
 Úsala con `/social-creative-media-engine`.
 
 **Codex**
 ```bash
-git clone <URL-de-este-repositorio> ~/.agents/skills/social-creative-media-engine
+git clone https://github.com/vic-84/social-creative-media-engine.git ~/.agents/skills/social-creative-media-engine
 ```
 Reinicia Codex y úsala con `$social-creative-media-engine`.
 
