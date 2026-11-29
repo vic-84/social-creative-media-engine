@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "kind": "perfil_de_escritura",
+  "note": "Perfil narrativo y de preferencias. No es un modelo acústico ni una voz clonada.",
+  "language": "es-MX",
+  "person_usage": {"first": "para contar lo que hice", "second": "para guiar la mirada"},
+  "sentence_length": {"target_words": 8, "max_words": 14},
+  "habitual_words": [],
+  "approved_expressions": [],
+  "avoid": ["muletillas no observadas", "frases de anuncio genérico", "promesas sin confirmar"],
+  "pause_style": "pausa cuando se ve el resultado o se oye el material",
+  "closing_styles": {"seguidores": "prometer el siguiente proceso", "compartidos": "señalar a quién le sirve", "guardados": "dar motivo para volver", "cotizaciones": "pedir los datos mínimos"},
+  "pronunciations": {},
+  "examples": [],
+  "version": 0
+}

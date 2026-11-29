@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "title": "Podría haber vida en Europa",
+  "topic": "¿Podría haber vida en Europa, la luna de Júpiter?",
+  "format": "reel",
+  "duration": 48,
+  "objective": "seguidores",
+  "structure": "explicacion",
+  "illustration_notice": "Recreaciones e ilustraciones; no son imágenes reales de Europa ni están a escala.",
+  "hooks": [
+    {"type": "intriga", "visual": "Luna helada girando lentamente frente a un planeta gigante.", "line": "Bajo el hielo de esta luna podría haber un océano.", "on_screen_text": "¿Vida bajo el hielo?", "why": "Abre con el hecho más sorprendente y verificable."},
+    {"type": "pregunta_concreta", "visual": "Primer plano de la corteza helada.", "line": "¿Podría haber vida en Europa?", "on_screen_text": "¿Vida en Europa?", "why": "Es la pregunta central tal cual."},
+    {"type": "contraste", "visual": "Planeta gigante y luna pequeña.", "line": "Una luna diminuta junto a Júpiter guarda una gran pregunta.", "on_screen_text": "Una luna, una pregunta", "why": "Contraste de escala que da contexto."}
+  ],
+  "chosen_hook": 0,
+  "chosen_hook_reason": "Parte de un hecho con fuente (evidencia de océano) y deja abierta la pregunta que el video responde con honestidad.",
+  "promise": "Saber qué se sabe y qué no sobre la posibilidad de vida en Europa.",
+  "answer": {"question": "¿Podría haber vida en Europa?", "answer": "No se sabe: hay evidencia sólida de un océano y una misión evalúa si existen condiciones habitables.", "scene": 5},
+  "resolution": {"scene": 5, "summary": "Lo que se sabe (océano) y lo que se investiga (habitabilidad)."},
+  "scenes": [
+    {"n": 1, "seconds": 8, "role": "gancho", "title": "Vida bajo el hielo", "narration": "Bajo el hielo de esta luna podría haber un océano. / ¿Habrá vida ahí?", "on_screen_text": "¿Vida bajo el hielo?",
+     "visual": {"description": "Recreación 3D: luna helada girando frente a un planeta gigante.", "kind": "render_3d", "sync_word": "océano"}, "label": "Recreación, no a escala",
+     "motion": {"technique": "visualizacion_cientifica", "kind": "real_animation", "purpose": "Mostrar la luna girando para presentar el objeto de la pregunta."},
+     "sound": "Narración", "reveal": "La posibilidad de un océano bajo el hielo."},
+    {"n": 2, "seconds": 8, "role": "contexto", "title": "Europa", "narration": "Es Europa, una luna de Júpiter. / Su superficie es hielo.", "on_screen_text": "Europa · luna de Júpiter",
+     "visual": {"description": "Recreación 3D: acercamiento de cámara a la luna.", "kind": "render_3d", "sync_word": "Europa"}, "label": "Recreación, no a escala",
+     "motion": {"technique": "visualizacion_cientifica", "kind": "real_animation", "purpose": "Acercarse a la luna mientras se nombra."},
+     "sound": "Narración", "reveal": "Qué es Europa y dónde está."},
+    {"n": 3, "seconds": 8, "role": "evidencia", "title": "Evidencia de un océano", "narration": "La NASA reporta evidencia sólida de un océano de agua salada bajo esa corteza.", "on_screen_text": "Evidencia de océano salado",
+     "visual": {"description": "Corte ilustrativo: corteza de hielo y océano debajo.", "kind": "diagrama", "sync_word": "océano"}, "label": "Diagrama ilustrativo",
+     "motion": {"technique": "ken_burns", "kind": "camera_move", "params": {"motion": "zoom_in"}, "purpose": "Acercar al océano bajo la corteza."},
+     "sound": "Narración", "reveal": "El dato verificable que sostiene la pregunta."},
+    {"n": 4, "seconds": 8, "role": "pregunta", "title": "Agua no es vida", "narration": "Pero tener agua no prueba que haya vida. / Esa pregunta sigue abierta.", "on_screen_text": "Agua ≠ vida",
+     "visual": {"description": "Signo de interrogación sobre el océano.", "kind": "compuesta", "sync_word": "abierta"}, "label": "Ilustración",
+     "motion": {"technique": "ken_burns", "kind": "camera_move", "params": {"motion": "zoom_out"}, "purpose": "Abrir el plano para marcar la incertidumbre."},
+     "sound": "Narración", "reveal": "Distinción entre agua y vida: incertidumbre declarada."},
+    {"n": 5, "seconds": 8, "role": "respuesta", "title": "Europa Clipper", "narration": "La misión Europa Clipper busca saber si Europa tiene condiciones habitables.", "on_screen_text": "Europa Clipper estudia si es habitable",
+     "visual": {"description": "Ilustración de una nave rumbo a la luna.", "kind": "compuesta", "sync_word": "Clipper"}, "label": "Ilustración",
+     "motion": {"technique": "ken_burns", "kind": "camera_move", "params": {"motion": "pan_left"}, "purpose": "Acompañar el trayecto de la nave."},
+     "sound": "Narración", "reveal": "Cómo se intenta responder la pregunta."},
+    {"n": 6, "seconds": 8, "role": "cta", "title": "Lo que viene", "narration": "La respuesta todavía no existe. / Sígueme para ver qué encuentra esta misión.", "on_screen_text": "Sígueme para la respuesta",
+     "visual": {"description": "Luna helada y texto final.", "kind": "compuesta", "sync_word": "sígueme"}, "label": "Ilustración",
+     "motion": {"technique": "sin_animacion", "kind": "none", "purpose": "Dejar leer el cierre."},
+     "sound": "Narración", "reveal": "Promesa de seguimiento sin afirmar resultados."}
+  ],
+  "cta": {"goal": "seguidores", "text": "Sígueme para ver qué encuentra esta misión.", "on_screen_text": "Sígueme para la respuesta", "channel": null},
+  "cover": "¿Vida en Europa?",
+  "caption": "Hay evidencia sólida de un océano bajo el hielo de Europa. ¿Hay vida? Todavía no se sabe. Fuentes: NASA Science.",
+  "claims": [
+    {"text": "Hay evidencia sólida de que Europa, luna de Júpiter, tiene un océano de agua salada bajo su corteza.", "status": "hecho", "source_ids": ["S2"]},
+    {"text": "Europa Clipper busca determinar si Europa tiene condiciones habitables.", "status": "hecho", "source_ids": ["S3"]},
+    {"text": "Existe vida en Europa.", "status": "desconocido", "source_ids": [], "uncertainty": "Ninguna fuente consultada afirma haber detectado vida; la misión evalúa condiciones."}
+  ],
+  "sources": [
+    {"id": "S2", "title": "Europa", "publisher": "NASA Science", "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/", "date_accessed": "2026-11-28", "reliability": "institucional"},
+    {"id": "S3", "title": "Europa Clipper", "publisher": "NASA Science", "url": "https://science.nasa.gov/mission/europa-clipper/", "date_accessed": "2026-11-28", "reliability": "institucional"}
+  ],
+  "retention_forecast": {"type": "hipotesis", "notes": "Pregunta abierta y respuesta honesta; medir a 24 h y 7 d."}
+}

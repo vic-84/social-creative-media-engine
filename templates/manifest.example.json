@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "example_of": "Estructura ilustrativa; los valores entre <> los calcula `scme.py asset add`. No describe archivos existentes.",
+  "assets": [
+    {"id": "a001", "path": "assets/originals/01-gancho.mp4", "role": "scene_visual", "scene": 1, "kind": "mp4", "origin": "usuario",
+     "license": "propia", "permission": "propio", "sha256": "<sha256>", "bytes": "<bytes>", "width": 1080, "height": 1920, "duration": "<s>", "created": "<fecha ISO>"},
+    {"id": "a002", "path": "assets/originals/02-contexto.png", "role": "scene_visual", "scene": 2, "kind": "png", "origin": "generado",
+     "engine": "comfyui_local", "model": "<checkpoint>", "seed": 1002, "prompt": "<prompt>", "license": "salida de modelo <checkpoint> (verificar licencia)",
+     "permission": "modelo_generativo", "sha256": "<sha256>", "width": 1080, "height": 1920},
+    {"id": "a003", "path": "renders/scene-01.mp4", "role": "scene_clip", "scene": 1, "origin": "render", "engine": "ffmpeg", "motion_kind": "still", "license": "derivado", "permission": "propio", "sha256": "<sha256>"}
+  ]
+}

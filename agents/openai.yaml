@@ -1,0 +1,7 @@
+interface:
+  display_name: "Social Creative Media Engine"
+  short_description: "Reels, carruseles y video para redes: investigación, guion, estilo, voz, montaje y validación, sin publicar ni gastar sin aprobación"
+  default_prompt: "Usa $social-creative-media-engine para producir esta pieza en modo completo."
+
+policy:
+  allow_implicit_invocation: true

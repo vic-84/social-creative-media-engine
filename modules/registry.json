@@ -1,0 +1,780 @@
+{
+  "schema_version": "1.0",
+  "skill_version": "1.0.0-rc.2",
+  "modules": [
+    {
+      "id": "M01",
+      "name": "Investigación y análisis",
+      "version": "1.0.0",
+      "depends": [
+        "M12"
+      ],
+      "modes": [
+        "completo",
+        "investigar",
+        "estrategia",
+        "guion",
+        "video",
+        "carrusel",
+        "analisis"
+      ],
+      "implementation": "scripts/scme/research.py",
+      "test": "tests/test_research.py",
+      "file": "modules/M01-investigacion.md"
+    },
+    {
+      "id": "M02",
+      "name": "Estrategia de contenido",
+      "version": "1.0.0",
+      "depends": [
+        "M01",
+        "M12"
+      ],
+      "modes": [
+        "completo",
+        "estrategia",
+        "calendario"
+      ],
+      "implementation": "scripts/scme/content_calendar.py",
+      "test": "tests/test_calendar.py",
+      "file": "modules/M02-estrategia.md"
+    },
+    {
+      "id": "M03",
+      "name": "Guiones y storytelling",
+      "version": "1.0.0",
+      "depends": [
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/plan_validate.py",
+      "test": "tests/test_plan_validate.py",
+      "file": "modules/M03-guiones.md"
+    },
+    {
+      "id": "M04",
+      "name": "Voz y narración",
+      "version": "1.0.0",
+      "depends": [
+        "M03",
+        "M39"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "video",
+        "edicion"
+      ],
+      "implementation": "scripts/scme/adapters/sapi_tts.py",
+      "test": "tests/test_tts.py",
+      "file": "modules/M04-voz-narracion.md"
+    },
+    {
+      "id": "M05",
+      "name": "Dirección creativa",
+      "version": "1.0.0",
+      "depends": [
+        "M03",
+        "M33",
+        "M37"
+      ],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/consistency.py",
+      "test": "tests/test_consistency.py",
+      "file": "modules/M05-direccion-creativa.md"
+    },
+    {
+      "id": "M06",
+      "name": "Generación de imágenes",
+      "version": "1.0.0",
+      "depends": [
+        "M05",
+        "M22",
+        "M27",
+        "M28",
+        "M26"
+      ],
+      "modes": [
+        "completo",
+        "imagenes",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/adapters/comfyui.py",
+      "test": "tests/test_comfyui.py",
+      "file": "modules/M06-generacion-imagenes.md"
+    },
+    {
+      "id": "M07",
+      "name": "Producción audiovisual",
+      "version": "1.0.0",
+      "depends": [
+        "M03",
+        "M04",
+        "M06",
+        "M26",
+        "M34"
+      ],
+      "modes": [
+        "completo",
+        "edicion",
+        "video",
+        "animaciones",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/render.py",
+      "test": "tests/test_render.py",
+      "file": "modules/M07-produccion-audiovisual.md"
+    },
+    {
+      "id": "M08",
+      "name": "Integración de herramientas",
+      "version": "1.0.0",
+      "depends": [],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "edicion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/detect.py",
+      "test": "tests/test_detect.py",
+      "file": "modules/M08-integracion-herramientas.md"
+    },
+    {
+      "id": "M09",
+      "name": "Control de calidad",
+      "version": "1.0.0",
+      "depends": [
+        "M19",
+        "M29",
+        "M36",
+        "M41"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "imagenes",
+        "animaciones",
+        "edicion",
+        "video",
+        "carrusel",
+        "analisis"
+      ],
+      "implementation": "scripts/scme/validate.py",
+      "test": "tests/test_validate.py",
+      "file": "modules/M09-control-calidad.md"
+    },
+    {
+      "id": "M10",
+      "name": "Redes sociales y distribución",
+      "version": "1.0.0",
+      "depends": [
+        "M25",
+        "M32",
+        "M24"
+      ],
+      "modes": [
+        "completo",
+        "estrategia",
+        "calendario",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/approvals.py",
+      "test": "tests/test_approvals.py",
+      "file": "modules/M10-distribucion.md"
+    },
+    {
+      "id": "M11",
+      "name": "Métricas y optimización",
+      "version": "1.0.0",
+      "depends": [
+        "M02"
+      ],
+      "modes": [
+        "completo",
+        "analisis",
+        "estrategia"
+      ],
+      "implementation": "scripts/scme/metrics.py",
+      "test": "tests/test_metrics.py",
+      "file": "modules/M11-metricas.md"
+    },
+    {
+      "id": "M12",
+      "name": "Topic Engine",
+      "version": "1.0.0",
+      "depends": [],
+      "modes": [
+        "completo",
+        "investigar",
+        "estrategia",
+        "guion",
+        "imagenes",
+        "animaciones",
+        "video",
+        "carrusel",
+        "calendario"
+      ],
+      "implementation": "scripts/scme/invocation.py",
+      "test": "tests/test_invocation.py",
+      "file": "modules/M12-topic-engine.md"
+    },
+    {
+      "id": "M13",
+      "name": "Hook Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M12"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/plan_validate.py",
+      "test": "tests/test_plan_validate.py",
+      "file": "modules/M13-hook-engine.md"
+    },
+    {
+      "id": "M14",
+      "name": "Narrative Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M12",
+        "M13"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/plan_validate.py",
+      "test": "tests/test_plan_validate.py",
+      "file": "modules/M14-narrative-engine.md"
+    },
+    {
+      "id": "M15",
+      "name": "Problem-Solution Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M12",
+        "M01"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/plan_validate.py",
+      "test": "tests/test_plan_validate.py",
+      "file": "modules/M15-problem-solution.md"
+    },
+    {
+      "id": "M16",
+      "name": "Retention Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M14"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "video"
+      ],
+      "implementation": "scripts/scme/plan_validate.py",
+      "test": "tests/test_plan_validate.py",
+      "file": "modules/M16-retention-engine.md"
+    },
+    {
+      "id": "M17",
+      "name": "Visual Storytelling Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M03",
+        "M05"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "imagenes",
+        "animaciones",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/plan_validate.py",
+      "test": "tests/test_plan_validate.py",
+      "file": "modules/M17-visual-storytelling.md"
+    },
+    {
+      "id": "M18",
+      "name": "CTA Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M02"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/plan_validate.py",
+      "test": "tests/test_plan_validate.py",
+      "file": "modules/M18-cta-engine.md"
+    },
+    {
+      "id": "M19",
+      "name": "Narrative Validator",
+      "version": "1.0.0",
+      "depends": [
+        "M13",
+        "M14",
+        "M15",
+        "M18"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/plan_validate.py",
+      "test": "tests/test_plan_validate.py",
+      "file": "modules/M19-narrative-validator.md"
+    },
+    {
+      "id": "M20",
+      "name": "Trend Intelligence",
+      "version": "1.0.0",
+      "depends": [
+        "M01"
+      ],
+      "modes": [
+        "completo",
+        "investigar",
+        "estrategia"
+      ],
+      "implementation": "scripts/scme/research.py",
+      "test": "tests/test_research.py",
+      "file": "modules/M20-trend-intelligence.md"
+    },
+    {
+      "id": "M21",
+      "name": "AI Video Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M22",
+        "M27",
+        "M28",
+        "M06"
+      ],
+      "modes": [
+        "completo",
+        "animaciones",
+        "video"
+      ],
+      "implementation": "scripts/scme/router.py",
+      "test": "tests/test_router.py",
+      "file": "modules/M21-ai-video-engine.md"
+    },
+    {
+      "id": "M22",
+      "name": "Prompt Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M05",
+        "M36"
+      ],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/prompts.py",
+      "test": "tests/test_prompts.py",
+      "file": "modules/M22-prompt-engine.md"
+    },
+    {
+      "id": "M23",
+      "name": "Brand Memory",
+      "version": "1.0.0",
+      "depends": [
+        "M31"
+      ],
+      "modes": [
+        "completo",
+        "estrategia",
+        "guion",
+        "imagenes",
+        "carrusel",
+        "video",
+        "calendario"
+      ],
+      "implementation": "scripts/scme/brand.py",
+      "test": "tests/test_brand.py",
+      "file": "modules/M23-brand-memory.md"
+    },
+    {
+      "id": "M24",
+      "name": "Content Repurposing",
+      "version": "1.0.0",
+      "depends": [
+        "M32",
+        "M29"
+      ],
+      "modes": [
+        "completo",
+        "estrategia",
+        "edicion",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/platforms.py",
+      "test": "tests/test_platforms.py",
+      "file": "modules/M24-repurposing.md"
+    },
+    {
+      "id": "M25",
+      "name": "Social SEO",
+      "version": "1.0.0",
+      "depends": [
+        "M12"
+      ],
+      "modes": [
+        "completo",
+        "estrategia",
+        "guion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/social_text.py",
+      "test": "tests/test_social_text.py",
+      "file": "modules/M25-social-seo.md"
+    },
+    {
+      "id": "M26",
+      "name": "Asset Manager",
+      "version": "1.0.0",
+      "depends": [
+        "M29",
+        "M31"
+      ],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "edicion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/assets.py",
+      "test": "tests/test_assets.py",
+      "file": "modules/M26-asset-manager.md"
+    },
+    {
+      "id": "M27",
+      "name": "Model Router",
+      "version": "1.0.0",
+      "depends": [
+        "M08",
+        "M28"
+      ],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "video",
+        "edicion"
+      ],
+      "implementation": "scripts/scme/router.py",
+      "test": "tests/test_router.py",
+      "file": "modules/M27-model-router.md"
+    },
+    {
+      "id": "M28",
+      "name": "Cost Manager",
+      "version": "1.0.0",
+      "depends": [],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "video",
+        "edicion",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/budget.py",
+      "test": "tests/test_budget.py",
+      "file": "modules/M28-cost-manager.md"
+    },
+    {
+      "id": "M29",
+      "name": "Copyright Checker",
+      "version": "1.0.0",
+      "depends": [
+        "M26"
+      ],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "edicion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/assets.py",
+      "test": "tests/test_assets.py",
+      "file": "modules/M29-copyright-checker.md"
+    },
+    {
+      "id": "M30",
+      "name": "Content Learning",
+      "version": "1.0.0",
+      "depends": [
+        "M11",
+        "M31"
+      ],
+      "modes": [
+        "completo",
+        "analisis",
+        "estrategia"
+      ],
+      "implementation": "scripts/scme/metrics.py",
+      "test": "tests/test_metrics.py",
+      "file": "modules/M30-content-learning.md"
+    },
+    {
+      "id": "M31",
+      "name": "Version Control",
+      "version": "1.0.0",
+      "depends": [],
+      "modes": [
+        "completo",
+        "guion",
+        "imagenes",
+        "animaciones",
+        "edicion",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/versioning.py",
+      "test": "tests/test_versioning.py",
+      "file": "modules/M31-version-control.md"
+    },
+    {
+      "id": "M32",
+      "name": "Multi-Platform Engine",
+      "version": "1.0.0",
+      "depends": [],
+      "modes": [
+        "completo",
+        "estrategia",
+        "edicion",
+        "video",
+        "carrusel",
+        "calendario"
+      ],
+      "implementation": "scripts/scme/platforms.py",
+      "test": "tests/test_platforms.py",
+      "file": "modules/M32-multi-platform.md"
+    },
+    {
+      "id": "M33",
+      "name": "Visual Style Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M12"
+      ],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/styles.py",
+      "test": "tests/test_styles.py",
+      "file": "modules/M33-visual-style-engine.md"
+    },
+    {
+      "id": "M34",
+      "name": "Animation Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M33",
+        "M27",
+        "M08"
+      ],
+      "modes": [
+        "completo",
+        "animaciones",
+        "video",
+        "edicion"
+      ],
+      "implementation": "scripts/scme/styles.py",
+      "test": "tests/test_styles.py",
+      "file": "modules/M34-animation-engine.md"
+    },
+    {
+      "id": "M35",
+      "name": "Cinematography Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M05"
+      ],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "video",
+        "guion"
+      ],
+      "implementation": "scripts/scme/prompts.py",
+      "test": "tests/test_prompts.py",
+      "file": "modules/M35-cinematography.md"
+    },
+    {
+      "id": "M36",
+      "name": "Visual Consistency Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M05"
+      ],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/consistency.py",
+      "test": "tests/test_consistency.py",
+      "file": "modules/M36-visual-consistency.md"
+    },
+    {
+      "id": "M37",
+      "name": "Art Direction Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M33"
+      ],
+      "modes": [
+        "completo",
+        "imagenes",
+        "animaciones",
+        "video",
+        "carrusel"
+      ],
+      "implementation": "scripts/scme/consistency.py",
+      "test": "tests/test_consistency.py",
+      "file": "modules/M37-art-direction.md"
+    },
+    {
+      "id": "M38",
+      "name": "VFX Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M34",
+        "M37"
+      ],
+      "modes": [
+        "completo",
+        "animaciones",
+        "video",
+        "edicion"
+      ],
+      "implementation": "scripts/scme/plan_validate.py",
+      "test": "tests/test_plan_validate.py",
+      "file": "modules/M38-vfx-engine.md"
+    },
+    {
+      "id": "M39",
+      "name": "Voice Learning Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M40",
+        "M42"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "video"
+      ],
+      "implementation": "scripts/scme/voice_profile.py",
+      "test": "tests/test_voice_profile.py",
+      "file": "modules/M39-voice-learning.md"
+    },
+    {
+      "id": "M40",
+      "name": "Voice Training Manager",
+      "version": "1.0.0",
+      "depends": [],
+      "modes": [
+        "completo",
+        "guion",
+        "video"
+      ],
+      "implementation": "scripts/scme/voice_profile.py",
+      "test": "tests/test_voice_profile.py",
+      "file": "modules/M40-voice-training-manager.md"
+    },
+    {
+      "id": "M41",
+      "name": "Voice Quality Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M04"
+      ],
+      "modes": [
+        "completo",
+        "edicion",
+        "video"
+      ],
+      "implementation": "scripts/scme/voice_quality.py",
+      "test": "tests/test_voice_quality.py",
+      "file": "modules/M41-voice-quality.md"
+    },
+    {
+      "id": "M42",
+      "name": "Voice Feedback Engine",
+      "version": "1.0.0",
+      "depends": [
+        "M39",
+        "M31"
+      ],
+      "modes": [
+        "completo",
+        "guion",
+        "video"
+      ],
+      "implementation": "scripts/scme/voice_profile.py",
+      "test": "tests/test_voice_profile.py",
+      "file": "modules/M42-voice-feedback.md"
+    }
+  ]
+}

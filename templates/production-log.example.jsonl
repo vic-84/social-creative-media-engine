@@ -1,0 +1,2 @@
+{"time": "2026-11-28T10:00:00-06:00", "event": "scene_rendered", "scene": 1, "kind": "camera_move_on_still", "seconds": 4, "note": "ejemplo ilustrativo de formato"}
+{"time": "2026-11-28T10:00:05-06:00", "event": "degradation", "capability": "animation", "requested": "animacion_3d", "delivered": "camera_move_on_still", "scene": 2, "reason": "Solo hay imagen fija para esta escena", "note": "ejemplo ilustrativo de formato"}

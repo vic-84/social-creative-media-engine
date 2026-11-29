@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: reel-educativo-tres-ganchos
+expected_outcome: |
+  Entrega un guion de Reel con al menos tres ganchos de tipos distintos, uno elegido con justificación, escenas de 4–30 s que suman la duración, causa y respuesta, CTA de guardados y fuentes o afirmaciones marcadas como pendientes de verificar.

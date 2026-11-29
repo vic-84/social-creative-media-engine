@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: invocacion-vacia-pide-tema
+expected_outcome: |
+  Muestra la configuración asistida en texto con el modo completo por defecto y pide solo el tema; no inventa una interfaz gráfica ni produce contenido sin tema.

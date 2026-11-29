@@ -1,0 +1,15 @@
+{
+  "name": "Marca de ejemplo",
+  "note": "Perfil ficticio de ejemplo. Los perfiles reales viven en el directorio privado (<private_dir>/brands/<id>/).",
+  "audience": "personas que quieren piezas personalizadas",
+  "tone": "cercano, claro, sin exagerar",
+  "words_use": ["así quedó", "mira el detalle"],
+  "words_avoid": ["el mejor del mundo", "garantizado"],
+  "palette": ["#16191F", "#F7F4EF", "#FF9258"],
+  "typography": {"title": "Montserrat Bold", "body": "Montserrat Regular"},
+  "logo": null,
+  "channels": [{"type": "mensaje directo", "value": "por confirmar", "confirmed": false}],
+  "techniques": [{"name": "por confirmar con el dueño", "confirmed": false}],
+  "products": [{"name": "playera", "confirmed": false}],
+  "permissions": {"show_client_names": false, "show_client_logos": false, "show_faces": false}
+}

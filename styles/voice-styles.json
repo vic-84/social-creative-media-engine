@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "catalog": "voice-styles",
+  "notes": "Estilos de interpretación (M04). `sapi` son controles reales del motor local Windows SAPI: rate (-10..10), volume (0..100) y, vía SSML, prosody pitch/rate y break; algunas voces ignoran pitch. `reading` es la instrucción para voz propia o para motores sin controles. Ningún estilo implica imitar a una persona.",
+  "origins": [
+    {"id": "propia", "label": "Grabación propia", "note": "El usuario graba con la guía GRABAR.md."},
+    {"id": "propia_mejorada", "label": "Grabación propia mejorada", "note": "Limpieza de ruido, nivel y cortes de pausas con FFmpeg; sin alterar la identidad de la voz."},
+    {"id": "sintetica", "label": "Voz sintética genérica", "note": "Motor local (SAPI) u otro autorizado; no imita a nadie."},
+    {"id": "inteligente", "label": "Elección inteligente", "note": "Sintética para borradores; propia para testimonios o marca personal (se pregunta)."}
+  ],
+  "modes": ["manual", "inteligente", "hibrida", "adaptativa", "personalizada"],
+  "styles": [
+    {"id": "natural", "label": "Natural", "sapi": {"rate": 0, "volume": 100, "pitch": "default"}, "reading": "Como si hablaras con alguien enfrente; frases cortas, sin impostar."},
+    {"id": "documental", "label": "Documental", "sapi": {"rate": -1, "volume": 95, "pitch": "low"}, "reading": "Pausado y sobrio; deja respirar las imágenes."},
+    {"id": "cinematografico", "label": "Cinematográfico", "sapi": {"rate": -2, "volume": 100, "pitch": "low"}, "reading": "Tono grave, pausas largas antes de la revelación."},
+    {"id": "educativo", "label": "Educativo", "sapi": {"rate": 0, "volume": 100, "pitch": "default"}, "reading": "Claro y ordenado; marca los pasos («uno», «dos»)."},
+    {"id": "publicitario", "label": "Publicitario", "sapi": {"rate": 1, "volume": 100, "pitch": "high"}, "reading": "Energía alta pero creíble; sin promesas exageradas."},
+    {"id": "epico", "label": "Épico", "sapi": {"rate": -2, "volume": 100, "pitch": "low"}, "reading": "Crescendo hacia el final; enfatiza una palabra por frase."},
+    {"id": "misterioso", "label": "Misterioso", "sapi": {"rate": -2, "volume": 85, "pitch": "low"}, "reading": "Voz baja, pausas antes de la palabra clave."},
+    {"id": "energico", "label": "Enérgico", "sapi": {"rate": 2, "volume": 100, "pitch": "high"}, "reading": "Ritmo rápido sin comerse palabras."},
+    {"id": "profesional", "label": "Profesional", "sapi": {"rate": 0, "volume": 95, "pitch": "default"}, "reading": "Neutro y seguro; sin muletillas."},
+    {"id": "emotivo", "label": "Emotivo", "sapi": {"rate": -1, "volume": 90, "pitch": "default"}, "reading": "Cálido; pausas tras las frases que importan."},
+    {"id": "cartoon", "label": "Cartoon", "sapi": {"rate": 2, "volume": 100, "pitch": "x-high"}, "reading": "Exagerado y juguetón; solo en piezas de ficción."},
+    {"id": "robotico", "label": "Robótico", "sapi": {"rate": 0, "volume": 100, "pitch": "x-low"}, "reading": "Monótono intencional; usar con moderación."},
+    {"id": "humoristico", "label": "Humorístico", "sapi": {"rate": 1, "volume": 100, "pitch": "default"}, "reading": "Timing de remate: pausa antes del chiste."},
+    {"id": "reflexivo", "label": "Reflexivo", "sapi": {"rate": -2, "volume": 90, "pitch": "default"}, "reading": "Lento, como pensando en voz alta."},
+    {"id": "podcast", "label": "Podcast", "sapi": {"rate": 0, "volume": 95, "pitch": "default"}, "reading": "Conversacional, cercano al micrófono."},
+    {"id": "personalizado", "label": "Personalizado", "sapi": {"rate": 0, "volume": 100, "pitch": "default"}, "reading": "Definido por el perfil de voz aprobado del usuario (M39)."}
+  ],
+  "role_map_example": {
+    "gancho": "misterioso",
+    "contexto": "natural",
+    "problema": "documental",
+    "causa": "educativo",
+    "solucion": "educativo",
+    "desarrollo": "educativo",
+    "respuesta": "natural",
+    "evidencia": "profesional",
+    "conclusion": "reflexivo",
+    "cta": "natural",
+    "revelacion": "natural",
+    "proceso": "natural"
+  }
+}

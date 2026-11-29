@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "example_of": "Carrusel del caso de referencia (taller de playeras y gorras) ampliado a 7 láminas, el valor por defecto de SCME.",
+  "title": "Qué mandarme para personalizar tu pedido",
+  "format": "carrusel",
+  "objective": "guardados",
+  "hooks": [
+    {"type": "pregunta_concreta", "visual": "Foto real de una pieza terminada.", "line": "¿Quieres una playera o gorra con tu diseño?", "on_screen_text": "¿Quieres una playera o gorra con tu diseño?", "why": "Nombra el deseo del público en la portada."},
+    {"type": "beneficio", "visual": "Pieza terminada con el diseño del cliente.", "line": "Con esto reviso tu pedido más rápido", "on_screen_text": "Lo que necesito para tu pedido", "why": "Promete utilidad concreta."},
+    {"type": "comparacion", "visual": "Captura borrosa junto al archivo original.", "line": "Captura o archivo original", "on_screen_text": "¿Captura o archivo?", "why": "Muestra el error más común."}
+  ],
+  "chosen_hook": 0,
+  "chosen_hook_reason": "La pregunta de la portada coincide con la intención de quien guarda una guía.",
+  "promise": "Saber qué enviar para cotizar una playera o gorra personalizada.",
+  "slides": [
+    {"n": 1, "role": "portada", "title": "¿Quieres una playera o gorra con tu diseño?", "body": "Guarda esta guía para tu próximo pedido.", "visual": {"description": "Foto real de una pieza terminada.", "kind": "foto_real"}},
+    {"n": 2, "role": "idea", "title": "Mándame el archivo original que tengas", "body": "Una captura pierde detalle al ampliarla.", "visual": {"description": "Captura recortada del archivo y detalle de las líneas.", "kind": "foto_real"}},
+    {"n": 3, "role": "idea", "title": "Dime dónde lo quieres", "body": "Frente, costado o al pecho, según la pieza.", "visual": {"description": "Ejemplo de colocación.", "kind": "foto_real"}},
+    {"n": 4, "role": "idea", "title": "Elige color y cantidad", "body": "Te muestro las opciones bajo la misma luz.", "visual": {"description": "Dos muestras bajo la misma luz.", "kind": "foto_real"}},
+    {"n": 5, "role": "idea", "title": "¿Lo necesitas para una fecha?", "body": "Dímela desde el primer mensaje.", "visual": {"description": "Calendario o pieza empacada.", "kind": "foto_real"}},
+    {"n": 6, "role": "idea", "title": "Primero reviso una muestra", "body": "Antes de repetir el diseño en todas las piezas.", "visual": {"description": "Primera muestra junto a prendas lisas.", "kind": "foto_real"}},
+    {"n": 7, "role": "cta", "title": "Escríbeme con diseño, producto, cantidad y fecha", "body": "Con esos datos reviso las opciones para tu pedido.", "visual": {"description": "Foto de resultado y vía de contacto confirmada.", "kind": "foto_real"}}
+  ],
+  "cta": {"goal": "guardados", "text": "Guarda esta guía para cuando quieras personalizar una playera o una gorra.", "channel": null},
+  "caption": "Guarda esta guía para cuando quieras personalizar una playera o una gorra. Con tu diseño, el tipo de producto, la cantidad y la fecha puedo revisar las opciones para tu pedido.",
+  "claims": [],
+  "sources": []
+}

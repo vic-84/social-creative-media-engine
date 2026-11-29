@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "topic": "¿Podría haber vida en Europa, la luna de Júpiter?",
+  "central_question": "¿Podría haber vida en Europa?",
+  "questions": ["¿Qué evidencia hay de agua en Europa?", "¿Qué investiga Europa Clipper?", "¿Se ha detectado vida?"],
+  "sources": [
+    {"id": "S2", "title": "Europa", "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/", "publisher": "NASA Science", "date_published": null, "date_accessed": "2026-11-28", "reliability": "institucional", "notes": "La página habla de «strong evidence» de un océano salado."},
+    {"id": "S3", "title": "Europa Clipper", "url": "https://science.nasa.gov/mission/europa-clipper/", "publisher": "NASA Science", "date_published": null, "date_accessed": "2026-11-28", "reliability": "institucional", "notes": "Objetivo: determinar si Europa tiene condiciones habitables."}
+  ],
+  "claims": [
+    {"text": "Hay evidencia sólida de un océano de agua salada bajo la corteza de Europa.", "status": "hecho", "source_ids": ["S2"], "uncertainty": "Evidencia indirecta; la fuente dice «strong evidence»."},
+    {"text": "Europa Clipper busca determinar si Europa tiene condiciones habitables.", "status": "hecho", "source_ids": ["S3"]},
+    {"text": "Existe vida en Europa.", "status": "desconocido", "source_ids": [], "uncertainty": "No hay detección de vida en las fuentes consultadas."}
+  ],
+  "comparables": [],
+  "trends": [],
+  "open_questions": ["Composición química del océano", "Fuentes de energía disponibles"]
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "topic": "",
+  "central_question": "",
+  "questions": [],
+  "sources": [
+    {"id": "S1", "title": "", "url": "", "document": null, "publisher": "", "date_published": null, "date_accessed": "", "reliability": "primaria|institucional|prensa|divulgacion|opinion|usuario", "notes": ""}
+  ],
+  "claims": [
+    {"text": "", "status": "hecho|estimacion|hipotesis|recreacion|desconocido|pendiente_de_verificar", "source_ids": ["S1"], "uncertainty": ""}
+  ],
+  "comparables": [
+    {"profile": "", "url": "", "date_checked": "", "public_views": null, "profile_median": {"value": null, "n": null, "excluded_pinned": true}, "observed_from": "video|descripcion|interaccion|fotogramas|transcripcion", "missing": [], "sales": "desconocido", "followers_gained": "desconocido"}
+  ],
+  "trends": [
+    {"name": "", "platform": "", "date_observed": "", "evidence": [{"url": "", "seen": ""}, {"url": "", "seen": ""}], "metric": null, "relevance": "", "risk": "", "confidence": "baja|media|alta"}
+  ],
+  "open_questions": []
+}

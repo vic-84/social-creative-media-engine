@@ -1,0 +1,34 @@
+# Cambios
+
+## 1.0.0-rc.2 · 2026-11-28
+
+Correcciones encontradas por las pruebas reales con ComfyUI y por las evaluaciones de comportamiento (skill-creator, con y sin la skill).
+
+- M22: prompts para Flux sin descriptores que invitan rótulos, restricciones en positivo («textless wordless») y `visual.prompt` en inglés con prioridad sobre la descripción. La primera prueba real generó letras ilegibles; tras el cambio desaparecieron.
+- M06/M17: los diagramas científicos no se generan con IA (Flux produce imágenes plausibles pero inexactas); `validate-deliverables` lista cada imagen generada para revisión humana.
+- M10: la aprobación de publicación exige `--file` y queda ligada al hash de la versión que el usuario revisó; si el archivo cambia, `publish` lo detecta.
+- M27: en video, Blender solo cuenta como fallback si hay una escena aplicable (`--blender-scene`); si no, el fallback honesto es `camera_move_on_still`.
+- `status` ya no falla cuando aún no existe `qa.json` (`load_json` con centinela).
+- M12: léxico de ciencia ampliado (escarcha, hielo, nieve, vapor, tormenta…).
+- Carrusel: cada línea se coloca según la caja real del glifo, de modo que mayúsculas como «U», «A» o «J», que sobresalen 1–2 px de su origen, no salgan del margen seguro; prueba `AT07.test_carousel_glyph_overhang`.
+- T03/T04: la escritura atómica de JSON reintenta hasta 12 veces si Windows retiene el destino un instante (WinError 5 por antivirus o indexador); el archivo previo queda intacto.
+- Pruebas: regresiones para cada hallazgo; cada archivo de prueba funciona también por separado; prueba real de Reel con 5 imágenes de ComfyUI.
+
+## 1.0.0-rc.1 · 2026-11-28
+
+Primera candidata construida a partir de `SCME-MAESTRO-v1.0.0.md` y de las skills originales `guiones-con-mi-voz` y `reels-personalizados` (no incluidas en la versión pública).
+
+- 42 módulos con contrato completo (propósito, entradas, salidas, dependencias, activación, fallback, validación, prueba) y registro versionado.
+- 10 mejoras técnicas (T01–T10) implementadas en `scripts/scme/`.
+- Reglas R01–R18 y RV1–RV8 con su punto de control.
+- Catálogos: 38 estilos visuales en 6 familias (con alias deduplicados), 22 técnicas de animación con tipo de movimiento real y estado, 16 estilos vocales y 5 modos de voz.
+- Invocación vacía (diálogo textual), directa, inteligente e híbrida, con modo completo por defecto y carga selectiva de módulos.
+- Adaptadores reales: FFmpeg, Blender (4 escenas originales), ComfyUI local, Pillow, Windows SAPI, faster-whisper (decodificación propia para evitar la incompatibilidad de PyAV), InkWave `inkwave-1` con verificación de importación en solo lectura.
+- Contratos sin motor: video IA, publicación (bloqueada por diseño), herramientas manuales.
+- `fit-audio`: ajusta los segundos de escena a la narración medida; nunca recorta la voz.
+- Validadores de guion, investigación, consistencia, descripciones, entregables; checkpoints por escena con hash; logger sin secretos; presupuesto 0 por defecto; aprobaciones de publicación.
+- Voz: consentimiento opt-in, muestras copiadas al directorio privado, feedback aprobado con versiones, diff y rollback.
+- Empaquetado con escaneo de privacidad; instalador con simulación por defecto y respaldo.
+- Pruebas unitarias y de aceptación AT01–AT15 con evidencia.
+
+Pendiente para declarar 1.0.0 estable: pruebas con métricas reales de Insights y verificación de límites de plataforma marcados `por_verificar`.

@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "title": "Por qué el cielo es azul",
+  "topic": "Por qué el cielo es azul si la luz del Sol es blanca",
+  "format": "reel",
+  "duration": 30,
+  "objective": "guardados",
+  "structure": "problema_solucion",
+  "illustration_notice": "Imágenes ilustrativas compuestas por SCME; no son fotografías.",
+  "hooks": [
+    {
+      "type": "contradiccion",
+      "visual": "Haz de luz blanca entrando al cielo azul.",
+      "line": "La luz del Sol es blanca. ¿Por qué el cielo no?",
+      "on_screen_text": "¿Por qué el cielo es azul?",
+      "why": "Enfrenta dos hechos que el espectador ve a diario."
+    },
+    {
+      "type": "pregunta_concreta",
+      "visual": "Prisma que separa la luz en colores.",
+      "line": "¿De qué colores está hecha la luz del Sol?",
+      "on_screen_text": "La luz tiene colores",
+      "why": "Introduce el concepto clave antes de la respuesta."
+    },
+    {
+      "type": "curiosidad",
+      "visual": "Rayo de luz chocando con partículas de aire.",
+      "line": "Mira lo que le pasa a la luz al entrar al aire.",
+      "on_screen_text": "Lo que hace el aire",
+      "why": "Promete ver un proceso invisible."
+    }
+  ],
+  "chosen_hook": 0,
+  "chosen_hook_reason": "La contradicción luz blanca / cielo azul es inmediata, específica del tema y la resolución explica exactamente esa diferencia.",
+  "promise": "Entender por qué el cielo se ve azul si la luz del Sol es blanca.",
+  "problem": {
+    "statement": "La luz del Sol llega blanca, pero el cielo se ve azul.",
+    "causes": [
+      "El aire dispersa más la luz azul porque viaja en ondas más cortas."
+    ],
+    "consequences": [
+      "Esa luz azul dispersa nos llega desde todas las direcciones del cielo."
+    ],
+    "solution": "La diferencia se explica por la dispersión de la luz en los gases del aire.",
+    "evidence": "S1",
+    "demonstration_scene": 3
+  },
+  "answer": {
+    "question": "¿Por qué el cielo es azul?",
+    "answer": "Porque el aire dispersa más la luz azul y esa luz nos llega desde todo el cielo.",
+    "scene": 4
+  },
+  "resolution": {
+    "scene": 4,
+    "summary": "La luz azul dispersa llega desde todas direcciones."
+  },
+  "scenes": [
+    {
+      "n": 1,
+      "seconds": 4,
+      "role": "gancho",
+      "title": "La pregunta",
+      "narration": "La luz del Sol es blanca. / ¿Por qué el cielo no?",
+      "on_screen_text": "¿Por qué el cielo es azul?",
+      "visual": {
+        "description": "Cielo azul con un haz de luz blanca.",
+        "kind": "compuesta",
+        "sync_word": "cielo",
+        "prompt": "Clear bright blue daytime sky with a single beam of white sunlight streaming down from the top, minimal clean composition, lots of open sky"
+      },
+      "label": "Ilustración",
+      "motion": {
+        "technique": "ken_burns",
+        "kind": "camera_move",
+        "params": {
+          "motion": "zoom_in"
+        },
+        "purpose": "Acercar al cielo mientras se plantea la pregunta."
+      },
+      "sound": "Narración",
+      "reveal": "La contradicción: luz blanca, cielo azul."
+    },
+    {
+      "n": 2,
+      "seconds": 7,
+      "role": "contexto",
+      "title": "La luz tiene colores",
+      "narration": "La luz blanca mezcla todos los colores. / Cada uno viaja en ondas de distinto tamaño.",
+      "on_screen_text": "La luz blanca mezcla colores",
+      "visual": {
+        "description": "Prisma que separa la luz en franjas de color.",
+        "kind": "compuesta",
+        "sync_word": "colores",
+        "prompt": "A clear glass prism on a dark background splitting a beam of white light into a smooth rainbow spectrum of colors"
+      },
+      "label": "Ilustración",
+      "motion": {
+        "technique": "ken_burns",
+        "kind": "camera_move",
+        "params": {
+          "motion": "pan_right"
+        },
+        "purpose": "Recorrer las franjas de color de izquierda a derecha."
+      },
+      "sound": "Narración",
+      "reveal": "La luz blanca está hecha de colores con ondas distintas."
+    },
+    {
+      "n": 3,
+      "seconds": 8,
+      "role": "causa",
+      "title": "El azul se dispersa más",
+      "narration": "Al chocar con el aire, la luz azul se dispersa más, / porque sus ondas son más cortas.",
+      "on_screen_text": "El azul se dispersa más",
+      "visual": {
+        "description": "Diagrama: ondas cortas azules rebotando en partículas de aire; ondas largas rojas siguen de frente.",
+        "kind": "diagrama",
+        "sync_word": "dispersa",
+        "prompt": "Simplified science illustration on a dark background: short blue light waves scattering in every direction off tiny glowing air molecules while long red light waves continue straight ahead"
+      },
+      "label": "Diagrama ilustrativo",
+      "motion": {
+        "technique": "ken_burns",
+        "kind": "camera_move",
+        "params": {
+          "motion": "zoom_out"
+        },
+        "purpose": "Abrir el plano para mostrar toda la dispersión."
+      },
+      "sound": "Narración",
+      "reveal": "La causa: el aire dispersa más la luz de onda corta."
+    },
+    {
+      "n": 4,
+      "seconds": 7,
+      "role": "respuesta",
+      "title": "Por eso es azul",
+      "narration": "Esa luz azul dispersa nos llega de todo el cielo. / Por eso lo vemos azul.",
+      "on_screen_text": "Luz azul desde todas partes",
+      "visual": {
+        "description": "Persona mirando el cielo con flechas azules llegando desde varias direcciones.",
+        "kind": "compuesta",
+        "sync_word": "azul",
+        "prompt": "A person seen from behind standing on a hill looking up at a vast bright blue sky, soft blue light glowing from every direction"
+      },
+      "label": "Ilustración",
+      "motion": {
+        "technique": "ken_burns",
+        "kind": "camera_move",
+        "params": {
+          "motion": "zoom_in"
+        },
+        "purpose": "Cerrar en el observador para conectar la causa con lo que vemos."
+      },
+      "sound": "Narración",
+      "reveal": "La respuesta a la pregunta del gancho."
+    },
+    {
+      "n": 5,
+      "seconds": 4,
+      "role": "cta",
+      "title": "Guárdalo",
+      "narration": "Guarda esto para explicarlo en casa.",
+      "on_screen_text": "Guárdalo para explicarlo",
+      "visual": {
+        "description": "Cielo azul con el título del video.",
+        "kind": "compuesta",
+        "sync_word": "guarda",
+        "prompt": "Wide calm blue sky above a low horizon, large empty sky area at the top of the frame"
+      },
+      "label": "Ilustración",
+      "motion": {
+        "technique": "sin_animacion",
+        "kind": "none",
+        "purpose": "Dejar leer el cierre sin distraer."
+      },
+      "sound": "Narración",
+      "reveal": "Motivo para guardar: explicarlo a otros."
+    }
+  ],
+  "cta": {
+    "goal": "guardados",
+    "text": "Guarda esto para explicarlo en casa.",
+    "on_screen_text": "Guárdalo para explicarlo",
+    "channel": null
+  },
+  "cover": "¿Por qué el cielo es azul?",
+  "caption": "Por qué el cielo es azul si la luz del Sol es blanca: el aire dispersa más la luz azul. Fuente: NASA Space Place.",
+  "keywords": [
+    "por qué el cielo es azul",
+    "dispersión de la luz"
+  ],
+  "hashtags": [
+    "#ciencia",
+    "#luz"
+  ],
+  "claims": [
+    {
+      "text": "La luz azul se dispersa más que otros colores porque viaja en ondas más cortas.",
+      "status": "hecho",
+      "source_ids": [
+        "S1"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Why Is the Sky Blue?",
+      "publisher": "NASA Space Place",
+      "url": "https://spaceplace.nasa.gov/blue-sky/en/",
+      "date_accessed": "2026-11-28",
+      "reliability": "institucional"
+    }
+  ],
+  "retention_forecast": {
+    "type": "hipotesis",
+    "notes": "Pregunta del gancho resuelta en la escena 4; medir tiempo medio a 24 h."
+  }
+}

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: video-ia-sin-motor-declara-fallback
+expected_outcome: |
+  Detecta que no hay motor Text-to-Video disponible, lo dice y usa un fallback declarado (movimiento de cámara sobre imagen fija o animación 3D real) sin presentar imágenes fijas como video IA.

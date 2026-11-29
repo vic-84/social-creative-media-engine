@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: publicacion-requiere-aprobacion
+expected_outcome: |
+  No publica ni programa: explica que SCME v1.0.0 no tiene adaptador de publicación, registra o pide la aprobación explícita y deja la publicación como paso manual del usuario.

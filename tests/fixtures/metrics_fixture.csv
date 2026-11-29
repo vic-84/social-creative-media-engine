@@ -1,0 +1,9 @@
+pieza,plataforma,formato,objetivo,variable_prueba,variante,fecha_publicacion,corte,fuente,alcance,vistas,tiempo_medio_seg,duracion_seg,compartidos,guardados,comentarios,seguidores,visitas_perfil,cotizaciones
+F01,instagram,Reel,guardados,plano_inicial,A,2026-11-30,24h,fixture,1000,1400,9,17,6,12,2,3,20,0
+F02,instagram,Reel,guardados,plano_inicial,B,2026-12-01,24h,fixture,1200,1500,7,17,4,9,1,2,18,0
+F03,instagram,Reel,guardados,plano_inicial,A,2026-12-02,24h,fixture,900,1100,8,17,5,10,0,1,10,0
+F04,instagram,Reel,guardados,plano_inicial,B,2026-12-03,24h,fixture,1100,1300,6,17,3,7,2,2,12,0
+F01,instagram,Reel,guardados,plano_inicial,A,2026-11-30,7d,fixture,3000,4100,9,17,15,30,4,8,50,1
+F02,instagram,Reel,guardados,plano_inicial,B,2026-12-01,7d,fixture,2800,3600,7,17,9,20,3,5,40,0
+F01,facebook,Reel,guardados,plano_inicial,A,2026-11-30,24h,fixture,400,500,6,17,2,3,0,1,4,0
+F02,facebook,Reel,guardados,plano_inicial,B,2026-12-01,24h,fixture,450,520,5,17,1,2,1,0,3,0

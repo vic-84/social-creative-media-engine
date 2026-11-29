@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "example_of": "Brief del plan de ejemplo (De archivo a playera).",
+  "style": {"id": "documental", "selection_mode": "inteligente", "reason": "Pedido real del taller: luz natural, colores fieles."},
+  "palette": ["#16191F", "#F7F4EF", "#FF9258", "#3A6EA5"],
+  "typography": {"title": "Montserrat Bold", "body": "Montserrat Regular"},
+  "composition_rules": ["Protagonista grande y centrado", "Una palabra resaltada como máximo", "Texto dentro del margen seguro 9:16"],
+  "subjects": ["playera"],
+  "continuity_bible": {
+    "subjects": {"playera": {"descriptors": ["playera de algodón", "color liso", "estampado al centro del pecho", "luz lateral suave"], "reference_asset": "assets/originals/03-revelacion.mp4", "seed": null}},
+    "settings": {"mesa": {"descriptors": ["mesa de trabajo del taller", "fondo neutro"]}},
+    "lighting": "lateral suave, misma exposición en todas las tomas"
+  },
+  "art_direction": {"color_strategy": "acento único", "texture": "grano documental natural", "hierarchy": ["producto", "rótulo", "detalle"],
+                    "highlight_rule": "una palabra resaltada cuando ayude",
+                    "contrast_pairs": [{"text": "#F7F4EF", "background": "#16191F"}, {"text": "#16191F", "background": "#FF9258"}]},
+  "storyboard": [
+    {"scene": 1, "shot": "macro", "subject": "film sobre la playera", "action": "levantar una esquina", "text": "Así quedó el pedido", "transition": "corte"},
+    {"scene": 2, "shot": "detalle", "subject": "archivo y manos", "action": "centrar la pieza", "text": "El diseño · la colocación", "transition": "corte"},
+    {"scene": 3, "shot": "medio", "subject": "playera", "action": "retirar el film completo", "text": "", "transition": "corte"},
+    {"scene": 4, "shot": "amplio", "subject": "playera", "action": "acercamiento a la textura", "text": "De archivo a playera", "transition": "fin"}
+  ],
+  "do_not": ["Mostrar datos del cliente sin permiso", "Simular un pedido que no existe", "Logos ajenos sin autorización"]
+}
