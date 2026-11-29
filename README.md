@@ -74,4 +74,4 @@ Nació de un proyecto real de Reels para un pequeño taller de playeras y gorras
 
 ## Licencia
 
-LICENCIA_PENDIENTE
+[Apache License 2.0](LICENSE). Puedes usar, modificar y redistribuir la skill, también con fines comerciales, conservando el aviso de licencia y el archivo `NOTICE`, e indicando los cambios que hagas.
