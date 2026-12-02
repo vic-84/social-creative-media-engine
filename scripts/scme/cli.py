@@ -247,7 +247,9 @@ def cmd_rights(a):
 def cmd_inkwave(a):
     from .adapters import inkwave
     plan = load_json(Path(a.project) / "plan.json")
-    pkg, path = inkwave.build_package(plan, a.project, style=a.style, music=a.music)
+    lang = a.language or load_json(Path(a.project) / "project.json", default={}).get("params", {}).get("idioma")
+    pkg, path = inkwave.build_package(plan, a.project, style=a.style, music=a.music, production=a.production, output=a.output,
+                                      language=lang, generate_missing=a.generate_missing)
     errors = inkwave.validate_package(pkg, path.parent)
     result = {"package": str(path), "contract_errors": errors}
     if a.verify_import:
@@ -311,6 +313,11 @@ def cmd_calendar(a):
 def cmd_metrics(a):
     from . import metrics
     rep = metrics.report(metrics.load_csv(a.csv), a.corte)
+    ignored = metrics.unrecognized_columns(a.csv)
+    if ignored:
+        rep["notes"].append("Columnas con corte no leídas: " + ", ".join(ignored) + ".")
+    if not rep["platforms"]:
+        rep["notes"].append("El CSV no tiene métricas capturadas" + (f" para {a.corte}" if a.corte else "") + ".")
     if a.out:
         save_json(a.out, rep)
         Path(a.out).with_suffix(".md").write_text(metrics.to_markdown(rep), encoding="utf-8")
@@ -452,6 +459,8 @@ def build_parser():
     s.add_argument("--role", default="scene_visual"); s.add_argument("--scene", type=int); s.add_argument("--origin", default="usuario"); s.add_argument("--license"); s.add_argument("--permission")
     s = add("rights", cmd_rights, "Derechos (M29)"); s.add_argument("project")
     s = add("inkwave", cmd_inkwave, "Paquete inkwave-1"); s.add_argument("project"); s.add_argument("--style", default="tech", choices=["brand", "warm", "tech"]); s.add_argument("--music", action="store_true"); s.add_argument("--verify-import", action="store_true")
+    s.add_argument("--production", default="cinematic", choices=["cinematic", "explainer", "cartoon", "ai_video", "product", "classic"]); s.add_argument("--output", default="vertical", choices=["vertical", "portrait", "square", "landscape"])
+    s.add_argument("--language", help="es-MX o en-US; por defecto el idioma del proyecto"); s.add_argument("--generate-missing", choices=["flux"], help="que InkWave genere las escenas de kind «generada» sin archivo")
     s = add("validate-deliverables", cmd_validate_deliverables, "Validar entregables (T10)"); s.add_argument("project")
     s = add("package-project", cmd_package_project, "ZIP del proyecto"); s.add_argument("project"); s.add_argument("--out"); s.add_argument("--no-audio", action="store_true")
     s = add("package-skill", cmd_package_skill, "ZIP distribuible de la skill"); s.add_argument("--out", required=True)

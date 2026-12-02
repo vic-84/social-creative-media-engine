@@ -6,6 +6,8 @@
 - Revisión visual: `scme.py review-visual` prepara imágenes y fotogramas; `scme.py review-check` valida el dictamen; `validate-deliverables` bloquea la entrega si una escena queda en `regenerar`.
 - Revisión de guion: un dictamen `cambios` bloquea `validate-deliverables`; `validate-plan` imprime `script_fingerprint` y el dictamen queda ligado a esa versión (ajustar segundos no lo invalida). `review-check --kind guion` lo valida.
 - `package-project`: con `.` el ZIP toma el nombre de la carpeta; incluye `research/research.json` si no está en la raíz; `--out` puede apuntar fuera del proyecto.
+- M11: `metrics` leía mal el calendario ancho: perdía `tiempo_medio_24h_seg`, likes, retención y alcance de no seguidores, ignoraba `id` y descartaba filas sin alcance. Corregido; avisa columnas no leídas, filas sin plataforma y objetivos sin datos.
+- Adaptador InkWave: `language`, escenas FLUX/continuidad, `ai_video`, diagramas y biblioteca de la app; `--production`, `--output`, `--language`, `--generate-missing flux`.
 - Eval nueva: `revision-visual-independiente`.
 - T08: el gestor de actualizaciones ignora `.git` y las carpetas privadas o temporales; antes, una instalación por `git clone` fallaba al revertir una actualización (objetos de git de solo lectura).
 

@@ -23,6 +23,7 @@ test: tests/test_metrics.py
 1. `scme.py metrics <csv> [--corte 24h]`.
 2. Instagram y Facebook se procesan por separado; nunca se suman.
 3. Comparar a edades equivalentes (24 h con 24 h, 7 d con 7 d); una pieza sin el corte no entra en la comparación.
+   Lee `<métrica>_24h`/`_7d` (y `tiempo_medio_24h_seg`), likes, retención reportada y alcance de no seguidores; identifica por `id`. Una columna con corte que no reconoce se avisa.
 4. Con n < 3 piezas por grupo, el informe dice «observación», no «tendencia».
 5. Datos `fixture` llevan la etiqueta en el informe; nunca alimentan el aprendizaje (M30).
 6. Horarios: si no hay «Momentos de más actividad» con período y zona horaria, el calendario sigue siendo experimental.

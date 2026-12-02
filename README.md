@@ -72,7 +72,7 @@ Sin motores, la skill entrega guiones, planes y paquetes parciales con su estado
 python tests/run_acceptance.py --out ../scme-pruebas
 ```
 
-136 pruebas (unitarias y de aceptación). Las que requieren un motor ausente se omiten con su motivo.
+143 pruebas (unitarias y de aceptación). Las que requieren un motor ausente se omiten con su motivo.
 
 ## Privacidad
 

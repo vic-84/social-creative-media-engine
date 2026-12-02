@@ -240,7 +240,9 @@ def detect_all(skip_slow: bool = False) -> dict:
     tools.update(detect_desktop_apps())
     tools["gpu"] = detect_gpu()
     tools["ai_video"] = _entry(CONTRACT, note="Sin motor Text/Image-to-Video local en v1.0.0. Modelos de video encontrados en ComfyUI: "
-                               + (", ".join(tools["comfyui_local"].get("video_models", [])) or "ninguno"))
+                               + (", ".join(tools["comfyui_local"].get("video_models", [])) or "ninguno")
+                               + (". InkWave incluye LTX-Video: SCME puede pedirlo con production=ai_video, pero lo ejecuta la app (no verificado)."
+                                  if tools["inkwave"].get("path") and (Path(tools["inkwave"]["path"]) / "src" / "inkwave_studio" / "engines" / "ai_video").is_dir() else ""))
     tools["publication"] = _entry(CONTRACT, cost="n/a", note="Sin adaptador de publicación por diseño (R13).")
     tools["git"] = _entry(AVAILABLE if which("git") else ABSENT, path=which("git"))
     tools.update(detect_agents())

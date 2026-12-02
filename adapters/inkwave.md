@@ -15,6 +15,10 @@ SCME no es una extensión de InkWave ni lo necesita. Este adaptador solo prepara
 | `output` | opcional: vertical (1080×1920, defecto), portrait, square, landscape |
 | `scenes` | 1–40; `seconds` entero 4–30; `title` 1–75; `narration` legible (≤ 3 palabras/s y ≤ 24 caracteres/s) |
 | `motion` | maestro: zoom_in, zoom_out, still; la app actual acepta además pan_left y pan_right |
+| `language` | opcional, raíz o escena: `es-MX` o `en-US`. SCME lo toma de `idioma`; otro idioma es un error |
+| `visual` | opcional: `file`, `ai_video`, diagramas (`steps`, `compare`, `focus` con `labels`), biblioteca, `3d_planet`, `3d_cartoon`, `3d_product` |
+| `image_generation` | `flux` o `continuity` (con `reference_scene` anterior); sin `image`; describe en `visual_description` |
+| `animation_*`, `narration_*`, `caption_*`, `image_seed` | opcionales; los valores admitidos están en `CHOICES` del adaptador |
 | `image` | nombre de archivo **sin ruta**, JPG/JPEG/PNG/MP4, que exista en la carpeta elegida al importar |
 | `visual_description` | ≤ 2000 caracteres |
 
@@ -26,6 +30,9 @@ SCME no es una extensión de InkWave ni lo necesita. Este adaptador solo prepara
 python scripts/scme.py inkwave <proyecto> --style tech [--music] [--verify-import]
 ```
 
+- Opciones: `--production`, `--output`, `--language` y `--generate-missing flux` (solo escenas `kind: generada` sin archivo; nunca fotos, clips reales ni diagramas científicos).
+- Campos propios de la app por escena: `scenes[].inkwave` en `plan.json`, p. ej. `{"visual": "ai_video", "animation_quality": "detail"}`. Un campo desconocido detiene la exportación.
+- FLUX, LTX, RIFE y Real-ESRGAN los ejecuta InkWave: que el JSON importe no prueba que el motor genere bien.
 - Crea `<proyecto>/inkwave/inkwave-1.json` y copia los recursos con nombres `NN-rol.ext` en la misma carpeta.
 - `validate_package` replica el contrato para validar sin la app.
 - `--verify-import` ejecuta `import_prompt` de la app con su Python 3.13 (`py -3.13 -B`, `PYTHONDONTWRITEBYTECODE=1`): no escribe bytecode ni archivos y no abre la interfaz. El resultado (`ok`, escenas, duración, movimientos) es la evidencia de compatibilidad.

@@ -13,7 +13,7 @@ import shutil
 from pathlib import Path
 
 from ..detect import find_inkwave_dir, inkwave_python
-from ..errors import ToolUnavailable
+from ..errors import ToolUnavailable, ValidationFailed
 from ..util import load_json, run, save_json, word_count
 
 STYLES = ("brand", "warm", "tech")  # estilos del adaptador, no del catálogo artístico
@@ -22,11 +22,34 @@ MOTIONS_APP = MOTIONS_MASTER + ("pan_left", "pan_right")
 PRODUCTIONS = ("cinematic", "explainer", "cartoon", "ai_video", "product", "carousel", "classic")
 OUTPUTS = ("vertical", "portrait", "square", "landscape")
 EXTENSIONS = (".jpg", ".jpeg", ".png", ".mp4")
+LANGUAGES = ("es-MX", "en-US")
+DIAGRAMS = {"steps": 3, "compare": 2, "focus": 3}  # etiquetas que pide cada diagrama animado
+LIBRARY = ("card", "presenter", "kitchen", "ingredients", "blender", "serve", "stomach", "intestine", "colon", "microbiota", "water", "calendar",
+           "3d_planet", "3d_cartoon")
+VISUALS = ("file", "ai_video", "3d_product", *DIAGRAMS, *LIBRARY)
+DEFAULT_VISUALS = {"explainer": "steps", "cartoon": "3d_cartoon", "product": "3d_product"}
+GENERATED = ("flux", "continuity")
+CHOICES = {"language": LANGUAGES, "visual": VISUALS, "image_generation": GENERATED, "animation_quality": ("fast", "detail"),
+           "animation_interpolation": ("off", "rife"), "animation_upscale": ("off", "photo", "cartoon"),
+           "narration_voice": ("dora", "alex", "santa", "bruno", "leo", "lucia"), "narration_style": ("natural", "warm", "dynamic"),
+           "caption_style": ("default", "contrast", "yellow", "hidden"), "caption_size": ("small", "normal", "large")}
+FREE = ("animation_prompt", "image_seed", "reference_scene", "labels")  # validados aparte
 BAD_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 
 def _clean_narration(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", " ", text or "").replace("/", " ")).strip()
+
+
+def language_code(value) -> str | None:
+    """Idioma del proyecto → código de la app; un idioma que InkWave no admite es un error, no se cambia en silencio."""
+    if not value:
+        return None
+    base = str(value).replace("_", "-").split("-")[0].lower()
+    code = {"es": "es-MX", "en": "en-US"}.get(base)
+    if not code:
+        raise ValidationFailed(f"InkWave no admite el idioma «{value}».", action="Usa es-MX o en-US, o produce la pieza con otro motor.")
+    return code
 
 
 def _motion(scene: dict) -> str:
@@ -40,8 +63,14 @@ def _motion(scene: dict) -> str:
 
 
 def build_package(plan: dict, project_dir, style: str = "tech", music: bool = False, production: str = "cinematic",
-                  output: str = "vertical", motions=MOTIONS_MASTER) -> tuple[dict, Path]:
-    """Crea <proyecto>/inkwave/ con el JSON y copias de los recursos con nombre sin ruta."""
+                  output: str = "vertical", motions=MOTIONS_MASTER, language: str | None = None, generate_missing: str | None = None) -> tuple[dict, Path]:
+    """Crea <proyecto>/inkwave/ con el JSON y copias de los recursos con nombre sin ruta.
+
+    `scenes[].inkwave` (opcional) lleva los campos propios de la app (visual, image_generation, animation_*, labels, voz, subtítulos…).
+    `generate_missing="flux"` pide a InkWave generar solo las escenas de kind «generada» sin archivo: nunca sustituye fotos o clips reales
+    ni diagramas (M06).
+    """
+    lang = language_code(language)
     project_dir = Path(project_dir)
     manifest = load_json(project_dir / "manifest.json", default={"assets": []})
     by_scene = {}
@@ -53,8 +82,19 @@ def build_package(plan: dict, project_dir, style: str = "tech", music: bool = Fa
     scenes = []
     for s in plan["scenes"]:
         asset = by_scene.get(s["n"])
+        visual, extra = s.get("visual") or {}, dict(s.get("inkwave") or {})
+        unknown = sorted(set(extra) - set(CHOICES) - set(FREE))
+        if unknown:
+            raise ValidationFailed(f"Escena {s['n']}: campos inkwave desconocidos: {', '.join(unknown)}.", action="Revisa adapters/inkwave.md.")
+        own = extra.get("visual")  # visual propio de la app: no usa archivo
+        if (not asset and own in (None, "file", "ai_video") and "image_generation" not in extra and generate_missing == "flux"
+                and visual.get("kind") == "generada"):
+            extra["image_generation"] = "flux"
+        if extra.get("image_generation") in GENERATED and production != "ai_video":
+            extra.setdefault("visual", "file")  # en explainer/cartoon/product la app pondría un visual sin imagen
+        uses_file = extra.get("image_generation") not in GENERATED and own in (None, "file", "ai_video", "3d_product")
         image = ""
-        if asset:
+        if asset and uses_file:
             src = project_dir / asset["path"]
             image = f"{s['n']:02d}-{(s.get('role') or 'escena')}{src.suffix.lower()}"
             shutil.copy2(src, folder / image)
@@ -63,16 +103,19 @@ def build_package(plan: dict, project_dir, style: str = "tech", music: bool = Fa
             motion = "zoom_in" if motion.startswith("pan") else "still"
         scenes.append({"title": (s.get("title") or s.get("on_screen_text") or s.get("role", "Escena")).strip()[:75],
                        "seconds": s["seconds"], "narration": _clean_narration(s.get("narration", "")), "image": image,
-                       "visual_description": ((s.get("visual") or {}).get("description") or "")[:2000], "motion": motion})
+                       "visual_description": ((visual.get("prompt") if extra.get("image_generation") in GENERATED else None)
+                                              or visual.get("description") or "")[:2000], "motion": motion, **extra})
     pkg = {"format": "inkwave-1", "title": plan["title"][:75], "duration": sum(x["seconds"] for x in scenes), "style": style,
            "music": bool(music), "production": production, "output": output, "scenes": scenes,
            "sources": [{"title": x.get("title"), "url": x.get("url")} for x in plan.get("sources", [])]}
+    if lang:
+        pkg["language"] = lang
     path = save_json(folder / "inkwave-1.json", pkg)
     return pkg, path
 
 
 def validate_package(pkg: dict, folder=None, motions=MOTIONS_APP) -> list[str]:
-    """Réplica del contrato de la app (versión revisada el 28/11/2026) para validar sin InkWave instalado."""
+    """Réplica del contrato de la app (versión revisada el 02/12/2026) para validar sin InkWave instalado."""
     e = []
     if not isinstance(pkg, dict) or pkg.get("format") != "inkwave-1":
         return ["format debe ser exactamente «inkwave-1»."]
@@ -89,6 +132,8 @@ def validate_package(pkg: dict, folder=None, motions=MOTIONS_APP) -> list[str]:
         e.append("production no admitida.")
     if pkg.get("output", "vertical") not in OUTPUTS:
         e.append("output no admitido.")
+    if pkg.get("language", "es-MX") not in LANGUAGES:
+        e.append("language debe ser es-MX o en-US.")
     scenes = pkg.get("scenes")
     if not isinstance(scenes, list) or not 1 <= len(scenes) <= 40:
         return e + ["Entre 1 y 40 escenas."]
@@ -109,15 +154,55 @@ def validate_package(pkg: dict, folder=None, motions=MOTIONS_APP) -> list[str]:
                 e.append(f"Escena {i}: falta narración.")
             elif word_count(narr) > sec * 3 or len(" ".join(narr.split())) > sec * 24:
                 e.append(f"Escena {i}: narración demasiado larga para {sec} s.")
+        for key, options in CHOICES.items():
+            if key in s and s[key] not in options and not (key == "image_generation" and s[key] == "off"):
+                e.append(f"Escena {i}: {key} no admitido ({s[key]}).")
+        production = pkg.get("production", "cinematic")
+        still = Path(name).suffix.lower() in EXTENSIONS[:3]
+        visual = s.get("visual") or ("ai_video" if production == "ai_video" and (still or not name) else "file" if name
+                                     else DEFAULT_VISUALS.get(production, "file"))
+        mode = s.get("image_generation")
+        prompt = s.get("animation_prompt", "")
+        if not isinstance(prompt, str) or len(prompt) > 2000:
+            e.append(f"Escena {i}: animation_prompt ≤ 2000 caracteres.")
+        if mode in GENERATED:
+            desc, seed = s.get("visual_description", ""), s.get("image_seed", 42)
+            if name:
+                e.append(f"Escena {i}: elige generación IA o un archivo, no ambos.")
+            if visual not in ("file", "ai_video"):
+                e.append(f"Escena {i}: la generación IA requiere visual file o ai_video.")
+            if not desc.strip() or "embedding:" in desc.lower():
+                e.append(f"Escena {i}: falta visual_description para generar la imagen.")
+            if type(seed) is not int or not 0 <= seed < 2 ** 53:
+                e.append(f"Escena {i}: image_seed no válida.")
+            ref = s.get("reference_scene")
+            if mode == "continuity":
+                if type(ref) is not int or not 1 <= ref < i:
+                    e.append(f"Escena {i}: reference_scene debe indicar una escena anterior.")
+                else:
+                    src = scenes[ref - 1]
+                    if src.get("image_generation") not in GENERATED and Path(src.get("image", "")).suffix.lower() not in EXTENSIONS[:3]:
+                        e.append(f"Escena {i}: la escena de referencia debe tener una imagen, no un MP4 ni un diagrama.")
+            continue
+        if visual in DIAGRAMS and "labels" in s:
+            labels = s["labels"]
+            if not isinstance(labels, list) or len(labels) != DIAGRAMS[visual] or any(not isinstance(x, str) or not x.strip() or len(x) > 32 for x in labels):
+                e.append(f"Escena {i}: {visual} necesita {DIAGRAMS[visual]} etiquetas de hasta 32 caracteres.")
+        if visual in DIAGRAMS or visual in LIBRARY or (visual == "3d_product" and not name):
+            if name:
+                e.append(f"Escena {i}: {visual} no usa una imagen externa.")
+            continue
         if name:
             if BAD_NAME.search(name) or Path(name).name != name:
                 e.append(f"Escena {i}: image debe ser un nombre de archivo sin ruta.")
             elif Path(name).suffix.lower() not in EXTENSIONS:
                 e.append(f"Escena {i}: image debe ser JPG, JPEG, PNG o MP4.")
+            elif visual != "file" and not still:
+                e.append(f"Escena {i}: {visual} necesita una imagen, no un MP4.")
             elif folder is not None and not (Path(folder) / name).is_file():
                 e.append(f"Escena {i}: no existe {name} en la carpeta.")
         else:
-            e.append(f"Escena {i}: falta image (la producción cinematic usa un recurso por escena).")
+            e.append(f"Escena {i}: falta image (o image_generation / un visual de la app).")
     if type(duration) is int and sum(s.get("seconds", 0) for s in scenes if type(s.get("seconds")) is int) != duration:
         e.append("La suma de seconds debe ser exactamente duration.")
     return e
@@ -132,7 +217,9 @@ text = open(sys.argv[2], encoding='utf-8').read()
 try:
     r = import_prompt(text, sys.argv[3])
     print(json.dumps({"ok": True, "title": r["title"], "scenes": len(r["scenes"]), "duration": sum(s["seconds"] for s in r["scenes"]),
-                      "motions": [s["motion"] for s in r["scenes"]], "production": r["production"], "output": r["output"]}))
+                      "motions": [s["motion"] for s in r["scenes"]], "production": r["production"], "output": r["output"],
+                      "visuals": [s["visual"] for s in r["scenes"]], "languages": [s.get("language") for s in r["scenes"]],
+                      "generation": [s.get("image_generation") for s in r["scenes"]]}))
 except ValueError as exc:
     print(json.dumps({"ok": False, "error": str(exc)}))
 """
