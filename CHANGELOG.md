@@ -5,6 +5,7 @@
 - Revisores independientes opcionales: `scme-investigador`, `scme-revisor-guion` y `scme-revisor-visual` (`agents/claude/`, instalables con `install.py --agents`). En plataformas sin subagentes, el agente principal aplica las mismas listas.
 - Revisión visual: `scme.py review-visual` prepara imágenes y fotogramas; `scme.py review-check` valida el dictamen; `validate-deliverables` bloquea la entrega si una escena queda en `regenerar`.
 - Revisión de guion: un dictamen `cambios` bloquea `validate-deliverables`; `validate-plan` imprime `script_fingerprint` y el dictamen queda ligado a esa versión (ajustar segundos no lo invalida). `review-check --kind guion` lo valida.
+- `package-project`: con `.` el ZIP toma el nombre de la carpeta; incluye `research/research.json` si no está en la raíz; `--out` puede apuntar fuera del proyecto.
 - Eval nueva: `revision-visual-independiente`.
 - T08: el gestor de actualizaciones ignora `.git` y las carpetas privadas o temporales; antes, una instalación por `git clone` fallaba al revertir una actualización (objetos de git de solo lectura).
 

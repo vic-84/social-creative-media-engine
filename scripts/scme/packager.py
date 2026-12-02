@@ -62,16 +62,19 @@ def package_skill(out_dir, skill_dir=SKILL_ROOT, allow_findings: bool = False) -
 
 
 def package_project(project_dir, out=None, include_audio: bool = True) -> dict:
-    root = Path(project_dir)
-    out = Path(out) if out else root / "deliverables" / f"{root.name}-paquete.zip"
+    root = Path(project_dir).resolve()  # con "." el nombre del ZIP saldría vacío
+    out = Path(out).resolve() if out else root / "deliverables" / f"{root.name}-paquete.zip"
     picks = []
     for name in ("project.json", "plan.json", "brief.json", "research.json", "manifest.json", "qa.json", "checkpoint.json", "carousel.json"):
         if (root / name).exists():
             picks.append(root / name)
+        elif name == "research.json" and (root / "research" / name).exists():  # ubicación alternativa
+            picks.append(root / "research" / name)
     for sub in ("assets", "deliverables", "renders", "inkwave", "logs") + (("audio",) if include_audio else ()):
         if (root / sub).exists():
             picks += [p for p in (root / sub).rglob("*") if p.is_file() and p != out and ".scme-private" not in p.parts]
+    out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for p in picks:
             z.write(p, p.relative_to(root).as_posix())
-    return {"zip": out.relative_to(root).as_posix(), "files": len(picks), "sha256": sha256(out)}
+    return {"zip": out.relative_to(root).as_posix() if out.is_relative_to(root) else str(out), "files": len(picks), "sha256": sha256(out)}
