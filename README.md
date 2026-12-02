@@ -51,7 +51,7 @@ Tres subagentes que revisan con ojos frescos lo que el agente principal produce:
 python scripts/install.py --agents --yes
 ```
 
-Con `scme.py review-visual` y el revisor visual, una escena marcada `regenerar` bloquea la entrega. En plataformas sin subagentes, el agente principal aplica las mismas listas.
+Con `scme.py review-visual` y el revisor visual, una escena marcada `regenerar` bloquea la entrega; también la bloquea un guion con dictamen `cambios` o editado después de revisarse. En plataformas sin subagentes, el agente principal aplica las mismas listas.
 
 ## Motores opcionales
 
@@ -72,7 +72,7 @@ Sin motores, la skill entrega guiones, planes y paquetes parciales con su estado
 python tests/run_acceptance.py --out ../scme-pruebas
 ```
 
-129 pruebas (unitarias y de aceptación). Las que requieren un motor ausente se omiten con su motivo.
+133 pruebas (unitarias y de aceptación). Las que requieren un motor ausente se omiten con su motivo.
 
 ## Privacidad
 

@@ -100,8 +100,10 @@ def cmd_styles(a):
 
 def cmd_validate_plan(a):
     from .plan_validate import validate_plan
-    rep = validate_plan(load_json(a.plan), load_json(Path(a.project) / "project.json") if a.project else None)
-    _print(rep)
+    from .review import script_fingerprint
+    plan = load_json(a.plan)
+    rep = validate_plan(plan, load_json(Path(a.project) / "project.json") if a.project else None)
+    _print({**rep, "script_fingerprint": script_fingerprint(plan)})
     return 0 if rep["ok"] else 1
 
 
@@ -404,8 +406,8 @@ def cmd_review_visual(a):
 
 
 def cmd_review_check(a):
-    from .review import validate_review
-    rep = validate_review(a.project)
+    from .review import validate_review, validate_script_review
+    rep = (validate_script_review if a.kind == "guion" else validate_review)(a.project)
     _print(rep)
     return 0 if rep["ok"] else 1
 
@@ -475,7 +477,7 @@ def build_parser():
     s = add("spec", cmd_spec, "Especificación por plataforma"); s.add_argument("platform"); s.add_argument("format")
     s = add("checkpoint", cmd_checkpoint, "Resumen de checkpoints"); s.add_argument("project")
     s = add("review-visual", cmd_review_visual, "Preparar revisión visual (imágenes y fotogramas)"); s.add_argument("project")
-    s = add("review-check", cmd_review_check, "Validar el dictamen del revisor visual"); s.add_argument("project")
+    s = add("review-check", cmd_review_check, "Validar el dictamen del revisor visual o de guion"); s.add_argument("project"); s.add_argument("--kind", choices=["visual", "guion"], default="visual")
     add("traceability", cmd_traceability, "Regenerar la matriz de trazabilidad")
     return p
 

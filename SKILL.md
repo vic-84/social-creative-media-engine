@@ -83,7 +83,7 @@ Si la plataforma admite subagentes, delega en ellos; si no, aplica tú las misma
 | Cuándo | Subagente | Entrada → salida |
 |---|---|---|
 | La pieza afirma hechos o pide tendencias | `scme-investigador` | tema → `research.json` validado |
-| `validate-plan` pasó | `scme-revisor-guion` | `plan.json` → `review/script-review.json` |
+| `validate-plan` pasó | `scme-revisor-guion` | `plan.json` → `review/script-review.json` (`scme.py review-check --kind guion`); `cambios`, o un guion editado después del dictamen, bloquea la entrega |
 | Hay imágenes, renders o láminas | `scme-revisor-visual` | `scme.py review-visual` → `review/visual-review.json` (`scme.py review-check`); una imagen `regenerar` bloquea la entrega en `validate-deliverables` |
 
 ## 7. Cierre de cada entrega

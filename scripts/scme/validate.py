@@ -71,7 +71,8 @@ def validate_deliverables(project_dir) -> dict:
     for r in manifest.rights():
         if r["status"] != "ok" and r["origin"] not in ("render",):
             C(_check("derechos", f"{r['path']}: {r['status']}", "error" if r["status"] == "bloqueado" else "aviso", r["note"]))
-    from .review import checks_for_validator
+    from .review import checks_for_validator, script_checks_for_validator
+    checks.extend(script_checks_for_validator(root) or [])  # dictamen de guion: opcional; si existe y pide cambios, bloquea
     visual = checks_for_validator(root)
     if visual is not None:  # dictamen del revisor visual (subagente o persona)
         checks.extend(visual)

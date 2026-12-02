@@ -4,7 +4,8 @@ import re
 import unittest
 
 from _helpers import HAS_PIL, SKILL, add_composed_images, load, make_project
-from scme.review import checks_for_validator, prepare, validate_review
+from scme.review import (checks_for_validator, prepare, script_checks_for_validator, script_fingerprint,
+                         validate_review, validate_script_review)
 
 
 @unittest.skipUnless(HAS_PIL, "Requiere Pillow")
@@ -43,6 +44,60 @@ class VisualReviewTests(unittest.TestCase):
         self.assertEqual([c["status"] for c in visual].count("error"), 1)
         rep = validate_deliverables(self.root)
         self.assertTrue(any("revisión visual regenerar" in c["check"] and c["status"] == "error" for c in rep["checks"]))
+
+
+class ScriptReviewTests(unittest.TestCase):
+    def setUp(self):
+        self.plan = load("plan_educativo.json")
+        self.root = make_project("review-script", self.plan, ["tema=cielo azul", "objetivo=guardados"])
+
+    def write(self, verdict, severities=(), **extra):
+        data = {"reviewer": "prueba", "script_fingerprint": script_fingerprint(self.plan), "verdict": verdict,
+                "findings": [{"area": "hechos", "scene": 2, "severity": s, "issue": "cifra sin fuente"} for s in severities], **extra}
+        (self.root / "review").mkdir(exist_ok=True)
+        (self.root / "review" / "script-review.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    def save_plan(self, plan):
+        (self.root / "plan.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+
+    def narrative(self):
+        from scme.validate import validate_deliverables
+        rep = validate_deliverables(self.root)
+        return [c["status"] for c in rep["checks"] if c["area"] == "narrativo"], rep["ok"]
+
+    def test_review_is_optional(self):
+        self.assertIsNone(script_checks_for_validator(self.root))
+        self.assertEqual(self.narrative()[0], [])
+
+    def test_cambios_blocks_and_aprobado_does_not(self):
+        self.write("cambios", ["alta", "media", "baja"])
+        self.assertTrue(validate_script_review(self.root)["ok"])
+        self.assertEqual(self.narrative(), (["error", "error", "aviso"], False))
+        self.write("aprobado", ["media", "baja"])
+        self.assertEqual(self.narrative()[0], ["ok", "aviso"])
+
+    def test_stale_review_blocks_but_timing_changes_do_not(self):
+        self.write("aprobado")
+        plan = json.loads(json.dumps(self.plan))
+        plan["scenes"][0]["seconds"] += 2
+        plan["duration"] += 2
+        self.save_plan(plan)
+        self.assertEqual(self.narrative()[0], ["ok"])
+        plan["scenes"][0]["narration"] = "Otro texto."
+        self.save_plan(plan)
+        self.assertEqual(self.narrative()[0], ["error"])
+
+    def test_malformed_or_incoherent_reviews_block(self):
+        for args, extra in ((("aprobado", ["alta"]), {}), (("cambios", ["media"]), {}), (("quizá",), {}), (("aprobado", ["grave"]), {}),
+                            (("aprobado",), {"script_fingerprint": ""}), (("aprobado",), {"findings": None}), (("aprobado",), {"findings": ["x"]})):
+            with self.subTest(args=args, extra=extra):
+                self.write(*args, **extra)
+                self.assertFalse(validate_script_review(self.root)["ok"])
+                self.assertIn("error", self.narrative()[0])
+        for text in ("{roto", "null", "[]"):
+            with self.subTest(text=text):
+                (self.root / "review" / "script-review.json").write_text(text, encoding="utf-8")
+                self.assertIn("error", self.narrative()[0])
 
 
 class AgentDefinitionTests(unittest.TestCase):

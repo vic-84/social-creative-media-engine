@@ -1,4 +1,4 @@
-"""Revisión visual (M06, M09, M36): prepara qué mirar y valida el dictamen del revisor.
+"""Revisión visual (M06, M09, M36) y de guion (M09, M19): prepara qué mirar y valida el dictamen del revisor.
 
 La revisión la hace un agente con visión (subagente `scme-revisor-visual` si la plataforma lo admite)
 o el propio agente/persona. El script no juzga imágenes: arma la lista, extrae fotogramas y
@@ -6,6 +6,8 @@ comprueba que el dictamen esté completo y bien formado.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
 from .assets import Manifest
@@ -15,6 +17,8 @@ VERDICTS = ("ok", "regenerar", "revision_humana")
 CHECKS = ["texto ilegible o inventado", "ilustra lo que describe la escena", "anatomía y objetos deformes",
           "logos, marcas o assets de terceros", "personas reales identificables", "continuidad con la biblia visual",
           "texto legible y dentro del margen seguro (láminas)"]
+SCRIPT_VERDICTS = ("aprobado", "cambios")
+SEVERITIES = ("alta", "media", "baja")
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
 VIDEO_EXT = {".mp4", ".mov", ".m4v"}
 
@@ -94,4 +98,66 @@ def checks_for_validator(project_dir) -> list[dict] | None:
         issues = "; ".join(r.get("issues") or [])
         out.append({"area": "visual", "check": f"escena {r['scene']}: revisión visual {r['verdict']}" + (f" ({issues})" if issues else ""),
                     "status": status, "evidence": r.get("evidence", "")})
+    return out
+
+
+def script_fingerprint(plan: dict) -> str:
+    """Huella del contenido del guion. Ignora `duration` y `seconds`: `fit-audio` los ajusta sin cambiar lo que se revisó."""
+    content = {k: v for k, v in plan.items() if k != "duration"}
+    if isinstance(content.get("scenes"), list):
+        content["scenes"] = [{k: v for k, v in s.items() if k != "seconds"} if isinstance(s, dict) else s for s in content["scenes"]]
+    return hashlib.sha256(json.dumps(content, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def validate_script_review(project_dir) -> dict:
+    """Comprueba que script-review.json esté bien formado, sea coherente y corresponda al guion actual."""
+    root = Path(project_dir)
+    path = root / "review" / "script-review.json"
+    if not path.is_file():
+        return {"ok": False, "blocks_delivery": False, "errors": ["Falta review/script-review.json (dictamen del revisor de guion)."]}
+    try:
+        review = json.loads(path.read_text(encoding="utf-8-sig"))
+    except ValueError as exc:
+        return {"ok": False, "blocks_delivery": True, "errors": [f"review/script-review.json no es JSON válido: {exc}"]}
+    if not isinstance(review, dict) or not isinstance(review.get("findings"), list):
+        return {"ok": False, "blocks_delivery": True, "errors": ["script-review.json: se espera un objeto con la lista findings."]}
+    errors, findings, verdict = [], review["findings"], review.get("verdict")
+    if verdict not in SCRIPT_VERDICTS:
+        errors.append(f"Dictamen inválido: {verdict}.")
+    for i, f in enumerate(findings, 1):
+        if not isinstance(f, dict):
+            errors.append(f"Hallazgo {i}: se espera un objeto.")
+            continue
+        if f.get("severity") not in SEVERITIES:
+            errors.append(f"Hallazgo {i}: severidad inválida {f.get('severity')}.")
+        if not f.get("issue"):
+            errors.append(f"Hallazgo {i}: falta issue.")
+    summary = {s: sum(1 for f in findings if isinstance(f, dict) and f.get("severity") == s) for s in SEVERITIES}
+    if verdict == "aprobado" and summary["alta"]:
+        errors.append(f"Dictamen incoherente: aprobado con {summary['alta']} hallazgo(s) de severidad alta.")
+    if verdict == "cambios" and not summary["alta"]:
+        errors.append("Dictamen incoherente: cambios sin hallazgos de severidad alta.")
+    current = script_fingerprint(load_json(root / "plan.json", default={}))
+    if not review.get("script_fingerprint"):
+        errors.append("Falta script_fingerprint (lo imprime validate-plan): no se sabe qué versión del guion se revisó.")
+    elif review["script_fingerprint"] != current:
+        errors.append("El guion cambió después del dictamen: vuelve a pasar el revisor de guion.")
+    return {"ok": not errors, "errors": errors, "verdict": verdict, "blocks_delivery": bool(errors) or verdict == "cambios",
+            "summary": summary, "reviewer": review.get("reviewer"), "script_fingerprint": current}
+
+
+def script_checks_for_validator(project_dir) -> list[dict] | None:
+    """Convierte el dictamen de guion en checks de validate-deliverables; None si no hay dictamen (es opcional)."""
+    path = Path(project_dir) / "review" / "script-review.json"
+    if not path.exists():
+        return None
+    res = validate_script_review(project_dir)
+    if not res["ok"]:
+        return [{"area": "narrativo", "check": f"revisión de guion no válida: {e}", "status": "error", "evidence": "review/script-review.json"} for e in res["errors"]]
+    out = [{"area": "narrativo", "check": f"revisión de guion: {res['verdict']}", "status": "error" if res["verdict"] == "cambios" else "ok",
+            "evidence": f"{res['summary']['alta']} alta, {res['summary']['media']} media, {res['summary']['baja']} baja"}]
+    for f in json.loads(path.read_text(encoding="utf-8-sig"))["findings"]:
+        if f["severity"] != "baja":
+            out.append({"area": "narrativo", "check": f"guion, escena {f.get('scene', '-')}, {f.get('area', '')}: {f['issue']}",
+                        "status": "error" if f["severity"] == "alta" else "aviso", "evidence": f.get("suggestion", "")})
     return out
