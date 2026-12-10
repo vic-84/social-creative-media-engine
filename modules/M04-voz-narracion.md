@@ -31,3 +31,8 @@ test: tests/test_tts.py
 **Validación.** Archivo existe, duración > 0, cabe en la escena (± 0,5 s), sin silencios mayores a 2 s no marcados (M41).
 
 **Prueba.** `tests/test_tts.py` (real con SAPI si está disponible; omitida con motivo si no).
+
+
+### Ampliación experimental de voz
+
+Consulta [Voice Engine V2](../core/voice-v2.md) para el flujo alternativo, controles efectivos, consentimiento, exportación y recuperación. Se mantienen los comandos anteriores.

@@ -31,3 +31,8 @@ test: tests/test_voice_profile.py
 **Validación.** Cada versión ≥ 2 tiene una entrada de feedback aprobada; rollback produce contenido idéntico a la versión elegida (salvo `version` y `restored_from`).
 
 **Prueba.** `tests/test_voice_profile.py::test_feedback_and_rollback`.
+
+
+### Ampliación experimental de voz
+
+Consulta [Voice Engine V2](../core/voice-v2.md) para el flujo alternativo, controles efectivos, consentimiento, exportación y recuperación. Se mantienen los comandos anteriores.

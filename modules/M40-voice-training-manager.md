@@ -32,3 +32,8 @@ test: tests/test_voice_profile.py
 **Validación.** Muestras solo dentro del directorio privado; el empaquetador de la skill rechaza audio y perfiles.
 
 **Prueba.** `tests/test_voice_profile.py::test_consent_required`, `::test_delete_samples`.
+
+
+### Ampliación experimental de voz
+
+Consulta [Voice Engine V2](../core/voice-v2.md) para el flujo alternativo, controles efectivos, consentimiento, exportación y recuperación. Se mantienen los comandos anteriores.

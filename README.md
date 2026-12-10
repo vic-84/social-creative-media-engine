@@ -6,6 +6,8 @@ Skill para agentes de IA (Claude Code, Codex y otros) que produce contenido para
 
 **Versión:** ver `VERSION` (candidata 1.0.0-rc.3). **Idioma por defecto:** español de México (configurable).
 
+[Voice Engine V2 en evaluación](core/voice-v2.md) · motores opcionales, memoria, mezcla y recuperación.
+
 ## Qué hace distinto
 
 - **No inventa:** cada afirmación de hecho necesita fuente con fecha; las cifras, testimonios y viralidad sin evidencia se rechazan.

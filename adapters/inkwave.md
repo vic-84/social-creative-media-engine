@@ -39,3 +39,8 @@ python scripts/scme.py inkwave <proyecto> --style tech [--music] [--verify-impor
 - La exportación a MP4 dentro de InkWave y su Voice Studio son de la app; SCME no los automatiza. Para voz propia, prepara la guía de grabación; para voz sintética, entrega `audio/scene-NN.wav`.
 
 Antes de cambiar este contrato, vuelve a leer `prompt_import.py` de la versión instalada: el formato puede evolucionar.
+
+
+### Ampliación experimental de voz
+
+Consulta [Voice Engine V2](../core/voice-v2.md) para el flujo alternativo, controles efectivos, consentimiento, exportación y recuperación. Se mantienen los comandos anteriores.

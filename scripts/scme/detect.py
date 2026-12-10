@@ -246,6 +246,17 @@ def detect_all(skip_slow: bool = False) -> dict:
     tools["publication"] = _entry(CONTRACT, cost="n/a", note="Sin adaptador de publicación por diseño (R13).")
     tools["git"] = _entry(AVAILABLE if which("git") else ABSENT, path=which("git"))
     tools.update(detect_agents())
+    if not skip_slow:
+        from .voice_v2 import detect as detect_voice
+        local = detect_voice(Path(os.getenv("SCME_VOICE_HOME") or Path.home()/".scme-voice"))
+        for engine in ("piper","kokoro"):
+            tools[engine] = _entry(AVAILABLE if local[engine] else ABSENT,
+                capabilities=["tts"] if local[engine] else [],
+                note="Pesos e imports locales. Validar síntesis." if local[engine] else local.get("note","Faltan pesos o dependencias"))
+        tools["qwen"] = _entry(AVAILABLE if local.get("qwen") else ABSENT,
+            capabilities=["tts"] if local.get("qwen") else [],
+            note=("GPU (~5 GB VRAM libres), minutos por escena. Voces aprobadas: " + ", ".join(local.get("qwen_voices", []))
+                  if local.get("qwen") else "Falta SCME_VOICE_HOME/qwen (entorno gpu y pesos)"))
     return {"schema_version": "1.0", "detected": now_iso(), "os": platform.platform(), "machine": platform.machine(), "tools": tools}
 
 

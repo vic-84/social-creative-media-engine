@@ -240,3 +240,104 @@ def verify_import(package_path, folder, app_dir=None) -> dict:
         data = {"ok": False, "error": (res.stderr or res.stdout)[-600:]}
     data["app_dir"] = app_dir.name
     return data
+
+
+def export_bundle(root, run, destination, approved, video=None):
+    """Entrega local aprobada. El contrato visual se conserva byte por byte."""
+    from ..errors import ConsentRequired
+    from ..mastering import ff
+    from ..project import ensure_outside_skill
+    from ..util import sha256
+    from ..voice_v2 import fingerprint
+    from .ffmpeg import media_info
+
+    if not approved:
+        raise ConsentRequired(
+            "Revisa contenido, permisos y audio antes de autorizar esta copia local"
+        )
+    if not destination or not re.fullmatch("[0-9a-f]{32}", run):
+        raise ValueError("Indica versión y carpeta nueva --out")
+    root = ensure_outside_skill(root)
+    src = root / ".scme-private" / "productions" / run
+    cp = load_json(src / "checkpoint.json")
+    manifest = load_json(src / "manifest.json")
+    plan = load_json(root / "plan.json")
+    if cp.get("status") != "review" or cp.get("manifest") != sha256(
+        src / "manifest.json"
+    ):
+        raise ValueError(
+            "Producción incompleta, modificada o fuera de objetivos técnicos"
+        )
+    if manifest["plan_hash"] != fingerprint(plan):
+        raise ValueError("El plan cambió. Reproduce con el plan correspondiente")
+    names = ["master.wav", "master.mp3", "voz.srt"] + [
+        f"scene-{s['n']:02d}.wav" for s in plan["scenes"]
+    ]
+    for name in names:
+        if sha256(src / name) != manifest["files"][name]:
+            raise ValueError("Archivo modificado: " + name)
+    visual = root / "inkwave" / "inkwave-1.json"
+    if visual.exists():
+        pkg = load_json(visual)
+        if validate_package(pkg, visual.parent) or [
+            (s["seconds"], s["narration"]) for s in pkg["scenes"]
+        ] != [
+            (s["seconds"], _clean_narration(s.get("narration", "")))
+            for s in plan["scenes"]
+        ]:
+            raise ValueError("Regenera el contrato visual para este plan")
+    if video and abs(media_info(video)["duration"] - manifest["seconds"]) > 0.12:
+        raise ValueError("El video y la mezcla tienen duraciones distintas")
+    out = ensure_outside_skill(destination)
+    if out.is_relative_to(root):
+        raise ValueError("Exporta a una carpeta separada del proyecto")
+    if out.exists():
+        raise ValueError("Elige una carpeta nueva para conservar versiones")
+    out.mkdir(parents=True)
+    for name in names:
+        shutil.copyfile(src / name, out / name)
+    if visual.exists():
+        folder = out / "inkwave"
+        folder.mkdir()
+        shutil.copyfile(visual, folder / visual.name)
+        for scene in pkg["scenes"]:
+            image = scene.get("image")
+            if image:
+                if Path(image).name != image or (visual.parent / image).is_symlink():
+                    raise ValueError("Revisa el recurso visual")
+                shutil.copyfile(visual.parent / image, folder / image)
+    if video:
+        ff(
+            "-i",
+            Path(video).resolve(),
+            "-i",
+            out / "master.wav",
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-map_metadata",
+            "-1",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            out / "mezcla.mp4",
+        )
+    files = {
+        p.relative_to(out).as_posix(): sha256(p) for p in out.rglob("*") if p.is_file()
+    }
+    save_json(
+        out / "manifest.json",
+        {
+            "schema": "scme-audio-sidecar-1",
+            "engine": manifest["engine"],
+            "seconds": manifest["seconds"],
+            "levels": manifest["levels"],
+            "files": files,
+            "local_export_approved": True,
+        },
+    )
+    return {"folder": str(out), "files": len(files), "inkwave": visual.exists()}

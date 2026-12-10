@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import re
+import hashlib
+import json
 from pathlib import Path
 
 from . import styles
@@ -10,7 +12,7 @@ from .assets import Manifest
 from .checkpoint import Checkpoint
 from .errors import SCMEError, ToolUnavailable, ValidationFailed
 from .logger import ProductionLogger
-from .util import load_json, save_json, slugify
+from .util import load_json, save_json, slugify, sha256
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v"}
 
@@ -100,11 +102,6 @@ def render_reel(project_dir, resume: bool = True, stop_after: int | None = None,
     clips, reused, rendered = [], [], []
     for idx, s in enumerate(plan["scenes"], 1):
         key, out = f"scene-{s['n']:02d}", root / "renders" / f"scene-{s['n']:02d}.mp4"
-        if resume and ck.is_valid(key):
-            reused.append(key)
-            clips.append(out)
-            log.log("scene_reused", scene=s["n"], reason="checkpoint válido (hash coincide)")
-            continue
         asset = manifest.for_scene(s["n"])
         if not asset:
             ck.failed(key, "sin recurso visual")
@@ -113,6 +110,12 @@ def render_reel(project_dir, resume: bool = True, stop_after: int | None = None,
         src = root / asset["path"]
         audio = root / "audio" / f"scene-{s['n']:02d}.wav"
         audio = audio if audio.is_file() else None
+        inputs = hashlib.sha256(json.dumps([s,sha256(src),sha256(audio) if audio else None],sort_keys=True).encode()).hexdigest()
+        if resume and ck.is_valid(key) and ck.data["items"][key].get("inputs")==inputs:
+            reused.append(key)
+            clips.append(out)
+            log.log("scene_reused", scene=s["n"], reason="entradas y salida verificadas")
+            continue
         if audio:
             dur = ff.media_info(audio)["duration"]
             if dur > s["seconds"] + 0.25:
@@ -139,7 +142,7 @@ def render_reel(project_dir, resume: bool = True, stop_after: int | None = None,
             ck.failed(key, str(exc))
             log.log("scene_failed", scene=s["n"], error=str(exc))
             raise
-        ck.done(key, out, seconds=s["seconds"], kind=kind, source=asset["path"], audio=bool(audio))
+        ck.done(key, out, inputs=inputs, seconds=s["seconds"], kind=kind, source=asset["path"], audio=bool(audio))
         manifest.register(out, role="scene_clip", scene=s["n"], origin="render", license="derivado", permission="propio", engine="ffmpeg", motion_kind=kind)
         rendered.append(key)
         clips.append(out)

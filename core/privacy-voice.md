@@ -31,3 +31,8 @@ Por defecto `<proyecto>/.scme-private/`, o `SCME_PRIVATE_DIR`. Nunca dentro de l
 ## Parámetros de interpretación
 
 Velocidad, tono, energía, expresividad, pausas y pronunciación se aplican como controles reales solo si el motor los admite (SAPI admite `rate` −10…10, `volume` 0–100 y SSML con `<break>`, `<prosody>` y `<emphasis>` según la voz instalada). Si no, se entregan como instrucciones de lectura para el usuario o de edición posterior. Mantener la identidad del narrador y adaptar la interpretación por escena (ver `styles/voice-styles.md`).
+
+
+### Ampliación experimental de voz
+
+Consulta [Voice Engine V2](../core/voice-v2.md) para el flujo alternativo, controles efectivos, consentimiento, exportación y recuperación. Se mantienen los comandos anteriores.

@@ -1,5 +1,14 @@
 # Cambios
 
+## En evaluación · Voice Engine V2 · 2026-12-03
+
+- 2026-12-06: motor opcional Qwen3-TTS en GPU (`engine qwen`) con cinco voces aprobadas a oído: qwen-serena, qwen-aiden, qwen-vd-cdmx, qwen-vd-guadalajara y qwen-vd-narrador. Proceso aislado `adapters/qwen_worker.py`; sin caída a CPU; nunca entra solo en auto. Aviso «revisar a oído» para palabras conocidas (panel). Pendiente: prueba de pronunciación con el vocabulario de serigrafía.
+
+- Base 1.0.0-rc.3 sin promoción estable. Síntesis local opcional Piper y Kokoro en CPU, perfiles aprobados, pronunciación, tomas propias, limpieza, mezcla y medición WAV/MP3. Ver core/voice-v2.md.
+- Producciones privadas versionadas, reanudación por firma, sugerencias optativas y eliminación de perfil. El ZIP genérico omite audio independiente y logs por defecto. Revisar videos y metadatos antes de compartir.
+- Exportación independiente del JSON visual, SRT por escena y sustitución opcional de pista. El montaje comprueba entradas para reutilizar clips y valida duración por escena.
+- Pendientes escucha mexicana, revisión de permisos y fallo heredado de SAPI. Sin clonación.
+
 ## 1.0.0-rc.3 · 2026-11-29
 
 - Revisores independientes opcionales: `scme-investigador`, `scme-revisor-guion` y `scme-revisor-visual` (`agents/claude/`, instalables con `install.py --agents`). En plataformas sin subagentes, el agente principal aplica las mismas listas.

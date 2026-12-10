@@ -160,6 +160,25 @@ def cmd_transcribe(a):
     _print(r)
 
 
+def cmd_voice_v2(a):
+    import os
+    from .voice_v2 import detect, produce
+    from .voice_profile import VoiceStore
+    try:
+        if a.detect:
+            _print(detect(Path(os.getenv("SCME_VOICE_HOME") or Path.home()/".scme-voice")))
+            return
+        if a.export:
+            from .adapters.inkwave import export_bundle
+            _print(export_bundle(a.project,a.export,a.out,a.approved,a.video))
+            return
+        result = produce(a.project,load_json(a.config) if a.config else {},VoiceStore(_private(a)))
+        _print(result)
+        return 0 if result["technical_ok"] else 1
+    except (ValueError,KeyError,OSError,TypeError) as exc:
+        raise SCMEError(str(exc),code="voice_v2") from exc
+
+
 def cmd_voice(a):
     from .voice_profile import VoiceStore
     from .voice_quality import quality
@@ -180,6 +199,8 @@ def cmd_voice(a):
         store.enable(); _print({"learning_enabled": True})
     elif act == "add-sample":
         _print(store.add_sample(a.arg))
+    elif act == "delete-profile":
+        _print(store.erase_profile(a.yes))
     elif act == "delete-samples":
         _print(store.delete_samples(a.yes))
     elif act == "analyze":
@@ -267,7 +288,7 @@ def cmd_validate_deliverables(a):
 
 def cmd_package_project(a):
     from .packager import package_project
-    _print(package_project(a.project, a.out, include_audio=not a.no_audio))
+    _print(package_project(a.project, a.out, include_audio=a.include_audio and not a.no_audio))
 
 
 def cmd_package_skill(a):
@@ -443,9 +464,18 @@ def build_parser():
     s = add("validate-research", cmd_validate_research, "Validar investigación"); s.add_argument("file")
     s = add("route", cmd_route, "Elegir motor (M27)"); s.add_argument("capability"); s.add_argument("--project"); s.add_argument("--tools"); s.add_argument("--user-assets", action="store_true"); s.add_argument("--private", action="store_true")
     s.add_argument("--blender-scene", help="escena de Blender aplicable al contenido (voxel_build, orbit_object, exploded_view, planet_system); sin ella Blender no cuenta como fallback de video")
+    s = add("voice-v2", cmd_voice_v2, "Voz local por escena y mezcla privada")
+    s.add_argument("project", nargs="?", default=".")
+    s.add_argument("--config")
+    s.add_argument("--private-dir")
+    s.add_argument("--detect", action="store_true")
+    s.add_argument("--video", help="MP4 local para sustituir su audio por la mezcla")
+    s.add_argument("--export", metavar="RUN")
+    s.add_argument("--out")
+    s.add_argument("--approved", action="store_true")
     s = add("tts", cmd_tts, "Voz sintética local"); s.add_argument("--text"); s.add_argument("--out"); s.add_argument("--plan"); s.add_argument("--project"); s.add_argument("--voice"); s.add_argument("--rate-offset", type=int, default=0); s.add_argument("--adaptive", action="store_true")
     s = add("transcribe", cmd_transcribe, "Transcripción local"); s.add_argument("audio"); s.add_argument("--model", default="small"); s.add_argument("--language", default="es"); s.add_argument("--out")
-    s = add("voice", cmd_voice, "Perfil de voz y muestras"); s.add_argument("action", choices=["init", "consent", "revoke", "disable", "enable", "add-sample", "delete-samples", "analyze", "feedback", "diff", "rollback", "show", "quality"])
+    s = add("voice", cmd_voice, "Perfil de voz y muestras"); s.add_argument("action", choices=["init", "consent", "revoke", "disable", "enable", "add-sample", "delete-samples", "delete-profile", "analyze", "feedback", "diff", "rollback", "show", "quality"])
     s.add_argument("arg", nargs="?"); s.add_argument("arg2", nargs="?"); s.add_argument("--project", default="."); s.add_argument("--private-dir"); s.add_argument("--scope", default="escritura")
     s.add_argument("--yes", action="store_true"); s.add_argument("--change"); s.add_argument("--reason", default=""); s.add_argument("--approved", action="store_true"); s.add_argument("--text"); s.add_argument("--seconds", type=float)
     s = add("generate-images", cmd_generate_images, "Imágenes por escena (M06)"); s.add_argument("project"); s.add_argument("--scenes"); s.add_argument("--no-resume", action="store_true"); s.add_argument("--engine")
@@ -462,7 +492,7 @@ def build_parser():
     s.add_argument("--production", default="cinematic", choices=["cinematic", "explainer", "cartoon", "ai_video", "product", "classic"]); s.add_argument("--output", default="vertical", choices=["vertical", "portrait", "square", "landscape"])
     s.add_argument("--language", help="es-MX o en-US; por defecto el idioma del proyecto"); s.add_argument("--generate-missing", choices=["flux"], help="que InkWave genere las escenas de kind «generada» sin archivo")
     s = add("validate-deliverables", cmd_validate_deliverables, "Validar entregables (T10)"); s.add_argument("project")
-    s = add("package-project", cmd_package_project, "ZIP del proyecto"); s.add_argument("project"); s.add_argument("--out"); s.add_argument("--no-audio", action="store_true")
+    s = add("package-project", cmd_package_project, "ZIP del proyecto"); s.add_argument("project"); s.add_argument("--out"); s.add_argument("--no-audio", action="store_true"); s.add_argument("--include-audio", action="store_true", help="Incluir audio tras verificar permisos y privacidad")
     s = add("package-skill", cmd_package_skill, "ZIP distribuible de la skill"); s.add_argument("--out", required=True)
     s = add("approve", cmd_approve, "Registrar aprobación del usuario"); s.add_argument("project"); s.add_argument("--piece", required=True); s.add_argument("--platform", required=True); s.add_argument("--when", required=True); s.add_argument("--by", required=True); s.add_argument("--note", default="")
     s.add_argument("--file", required=True, help="entregable que el usuario revisó; la aprobación se liga a su hash")

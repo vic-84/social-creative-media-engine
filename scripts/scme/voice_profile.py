@@ -28,6 +28,9 @@ class VoiceStore:
     def init(self):
         for d in DIRS:
             (self.root / d).mkdir(parents=True, exist_ok=True)
+        ignore = self.root/".gitignore"
+        if not ignore.exists():
+            ignore.write_text("".join("/"+name+"/\n" for name in DIRS),encoding="utf8")
         if not self.consent_file.exists():
             save_json(self.consent_file, {"opt_in": False, "scope": [], "learning_enabled": False, "history": []})
         return self.root
@@ -83,11 +86,11 @@ class VoiceStore:
     def add_sample(self, file, note: str = "") -> dict:
         self.require("muestras")
         src = Path(file)
-        dst = self.root / "samples" / src.name
+        dst = self.root / "samples" / (sha256(src) + src.suffix.lower())
         shutil.copy2(src, dst)  # copia: el original del usuario no se toca
         index_file = self.root / "samples" / "index.json"
         index = load_json(index_file, default={"samples": []})
-        entry = {"file": src.name, "sha256": sha256(dst), "added": now_iso(), "note": note, "allowed_use": "perfil de escritura y evaluación de calidad; sin envío externo"}
+        entry = {"file": dst.name, "sha256": sha256(dst), "added": now_iso(), "note": note, "allowed_use": "perfil de escritura y evaluación de calidad; sin envío externo"}
         index["samples"].append(entry)
         save_json(index_file, index)
         return entry
@@ -137,11 +140,25 @@ class VoiceStore:
         """spec: 'campo+=valor; campo-=valor; campo=valor' (listas con += / -=)."""
         prof = json.loads(json.dumps(prof))
         for part in [p.strip() for p in spec.split(";") if p.strip()]:
+            if part.startswith("pronuncia "):
+                term, sep, spoken = part[10:].partition("=")
+                if not sep or not term.strip() or not spoken.strip():
+                    raise ValueError("Usa pronuncia palabra=lectura")
+                prof.setdefault("pronunciations", {})[term.strip().casefold()] = spoken.strip()
+                continue
             m = re.match(r"^([a-z_]+)\s*(\+=|-=|=)\s*(.+)$", part)
             if not m:
                 raise ValueError(f"Cambio inválido: {part}")
             field, op, value = m.groups()
             value = value.strip()
+            if field in ("version","created","updated","pronunciations","last_change","restored_from"):
+                raise ValueError("Campo gestionado por el historial o el diccionario")
+            if field in ("speed","pause_ms","voice_style") and op!="=":
+                raise ValueError("Usa = para esta preferencia")
+            if field=="speed" and not .7<=float(value)<=1.4:
+                raise ValueError("Velocidad fuera de rango")
+            if field=="pause_ms" and not 0<=int(value)<=2000:
+                raise ValueError("Pausa fuera de rango")
             if op == "=":
                 prof[field] = int(value) if value.isdigit() else value
             else:
@@ -166,6 +183,21 @@ class VoiceStore:
         prof.pop("restored_from", None)
         self._write_version(prof, f"{change} — {reason}", approved=True)
         return {"status": "aplicado", "version": prof["version"], "message": f"Perfil de escritura actualizado a v{prof['version']} (no es entrenamiento de voz)."}
+
+    def erase_profile(self, yes: bool):
+        if not yes:
+            raise ConsentRequired("Confirma borrar perfil, versiones y feedback con --yes.")
+        if not self.consent_file.is_file():
+            raise ValueError("No es un almacén de voz inicializado")
+        self.revoke()
+        paths = [self.profile_file, self.root/"feedback"/"feedback.jsonl"]
+        paths.extend((self.root/"versions").glob("voice-profile-v*.json"))
+        removed = 0
+        for p in paths:
+            if p.is_file() and p.resolve().is_relative_to(self.root.resolve()):
+                p.unlink()
+                removed += 1
+        return {"removed":removed,"samples_and_productions":"se conservan por separado"}
 
     def load_version(self, v: int) -> dict:
         return load_json(self.root / "versions" / f"voice-profile-v{v}.json")

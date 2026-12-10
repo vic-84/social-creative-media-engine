@@ -31,3 +31,8 @@ test: tests/test_voice_profile.py
 **Validación.** Perfil cumple el esquema; versión incrementada solo con feedback aprobado.
 
 **Prueba.** `tests/test_voice_profile.py`.
+
+
+### Ampliación experimental de voz
+
+Consulta [Voice Engine V2](../core/voice-v2.md) para el flujo alternativo, controles efectivos, consentimiento, exportación y recuperación. Se mantienen los comandos anteriores.

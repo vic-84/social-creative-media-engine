@@ -30,3 +30,8 @@ test: tests/test_voice_quality.py
 **Validación.** El informe se genera con todos los campos o con la razón de su ausencia.
 
 **Prueba.** `tests/test_voice_quality.py` (real con FFmpeg y audio SAPI si está disponible).
+
+
+### Ampliación experimental de voz
+
+Consulta [Voice Engine V2](../core/voice-v2.md) para el flujo alternativo, controles efectivos, consentimiento, exportación y recuperación. Se mantienen los comandos anteriores.

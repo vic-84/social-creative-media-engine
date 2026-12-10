@@ -25,6 +25,10 @@ Rutas relativas a esta carpeta. CLI: `python scripts/scme.py <comando>` (Python 
 
 **Selección de estilo:** manual, inteligente, híbrida, experimental. **Voz:** manual, inteligente, híbrida, adaptativa, personalizada.
 
+### Voz local V2 en evaluación
+
+Para voz neuronal, propia mejorada o mezcla lee `core/voice-v2.md`. Ejecuta `voice-v2 --detect` y usa `voice-v2 PROYECTO --config OPCIONES.json`. Prioriza Piper es-MX o Kokoro según las preferencias y la escucha. Si el usuario elige Qwen, usa una de sus cinco voces aprobadas (engine qwen, voice qwen-…) y avisa que ocupa la GPU unos minutos. Si falta el entorno, informa la limitación. Respeta la elección de voz propia. Con consentimiento vigente y memoria activada, consulta el perfil antes del guion, revisa las propuestas de cada producción y aplica solo correcciones aprobadas. No atribuyas entrenamiento acústico. La exportación local requiere revisión y aprobación. Mantén el contrato visual inkwave-1 separado de la mezcla.
+
 ## 2. Flujo
 
 configuración → diagnóstico de herramientas → investigación → estrategia → tema/gancho/narrativa → dirección artística → generación → montaje → validación → entrega → aprobación → distribución autorizada → medición y aprendizaje.

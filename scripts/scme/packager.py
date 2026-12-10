@@ -61,7 +61,7 @@ def package_skill(out_dir, skill_dir=SKILL_ROOT, allow_findings: bool = False) -
     return {"zip": str(zpath), "files": len(files), "sha256": sha256(zpath), "findings": findings}
 
 
-def package_project(project_dir, out=None, include_audio: bool = True) -> dict:
+def package_project(project_dir, out=None, include_audio: bool = False) -> dict:
     root = Path(project_dir).resolve()  # con "." el nombre del ZIP saldría vacío
     out = Path(out).resolve() if out else root / "deliverables" / f"{root.name}-paquete.zip"
     picks = []
@@ -70,9 +70,26 @@ def package_project(project_dir, out=None, include_audio: bool = True) -> dict:
             picks.append(root / name)
         elif name == "research.json" and (root / "research" / name).exists():  # ubicación alternativa
             picks.append(root / "research" / name)
-    for sub in ("assets", "deliverables", "renders", "inkwave", "logs") + (("audio",) if include_audio else ()):
+    for sub in ("assets", "deliverables", "renders", "inkwave") + (("audio",) if include_audio else ()):
         if (root / sub).exists():
             picks += [p for p in (root / sub).rglob("*") if p.is_file() and p != out and ".scme-private" not in p.parts]
+    excluded = {".scme-private","samples","transcriptions","profiles","feedback","consent","versions","quality-reports"}
+    safe = []
+    for p in picks:
+        if not p.resolve().is_relative_to(root) or p.is_symlink() or p.resolve()!=p:
+            continue
+        if excluded.intersection(k.lower() for k in p.relative_to(root).parts):
+            continue
+        if p.name.lower() in PRIVATE_NAMES or SECRET_FILES.search(p.name) or p.suffix.lower() in {".zip",".rar",".7z"}:
+            continue
+        if p.suffix.lower() in AUDIO and not include_audio:
+            continue
+        if p.suffix.lower() in TEXT_EXT | {".srt",".vtt",".jsonl",".log"}:
+            text = p.read_text(encoding="utf8",errors="ignore")
+            if any(pattern.search(text) for pattern in SECRET_TEXT+ABS_PATH):
+                raise PrivacyViolation(f"Revisar datos privados en {p.name}")
+        safe.append(p)
+    picks = safe
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for p in picks:

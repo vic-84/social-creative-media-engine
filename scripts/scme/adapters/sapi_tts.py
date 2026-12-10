@@ -58,7 +58,7 @@ def wav_duration(path) -> float:
         return w.getnframes() / float(w.getframerate())
 
 
-def synthesize(text: str, out, voice: str | None = None, lang: str = "es-MX", rate: int = 0, volume: int = 100, pitch: str = "default") -> dict:
+def synthesize(text: str, out, voice: str | None = None, lang: str = "es-MX", rate: int = 0, volume: int = 100, pitch: str = "default", pause_ms: int = 400) -> dict:
     if not available():
         raise ToolUnavailable("SAPI solo está disponible en Windows.", action="Usa voz propia (guía GRABAR.md) u otro motor autorizado.")
     out = Path(out).resolve()
@@ -68,7 +68,7 @@ def synthesize(text: str, out, voice: str | None = None, lang: str = "es-MX", ra
     volume = max(0, min(100, int(volume)))
     with tempfile.TemporaryDirectory() as tmp:
         ssml_path = Path(tmp) / "text.ssml"
-        ssml_path.write_text(to_ssml(text, lang, pitch), encoding="utf-8")
+        ssml_path.write_text(to_ssml(text, lang, pitch, pause_ms), encoding="utf-8")
         ps1 = Path(tmp) / "tts.ps1"
         ps1.write_text(PS_SCRIPT, encoding="utf-8-sig")
         res = run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(ps1),

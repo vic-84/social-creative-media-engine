@@ -66,6 +66,17 @@ def validate_deliverables(project_dir) -> dict:
             narrated_n = sum(1 for x in plan.get("scenes", []) if clean_text(x.get("narration", "")))
             C(_check("tecnico", f"SRT con {blocks} bloques", "ok" if blocks == narrated_n else "error", f"escenas narradas: {narrated_n}"))
         for sc in plan.get("scenes", []):
+            clip = root/"renders"/f"scene-{sc['n']:02d}.mp4"
+            if clip.is_file():
+                from .adapters.ffmpeg import media_info
+                try:
+                    actual = media_info(clip)["duration"]
+                    C(_check("tecnico",f"Escena {sc['n']} de {actual:.3f} s",
+                             "ok" if abs(actual-sc["seconds"])<=.1 else "error",f"plan {sc['seconds']} s"))
+                except ToolUnavailable as exc:
+                    C(_check("tecnico","duración por escena","revision_humana",str(exc)))
+                except Exception as exc:
+                    C(_check("tecnico","clip ilegible","error",str(exc)))
             has = manifest.for_scene(sc["n"], roles=("scene_clip", "render", "scene_visual"))
             C(_check("correspondencia", f"escena {sc['n']} ↔ recurso", "ok" if has else "error", has["path"] if has else "sin recurso"))
     for r in manifest.rights():
