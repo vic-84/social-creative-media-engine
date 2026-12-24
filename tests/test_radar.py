@@ -39,7 +39,7 @@ class RadarTests(unittest.TestCase):
         env = mock.patch.dict(os.environ, {"SCME_HOME": str(self.home)})
         env.start()
         self.addCleanup(env.stop)
-        bp.save({"nicho": "Repostería casera", "zona": "Mérida, México"})
+        bp.save({"nicho": "Repostería casera", "zona": "Mérida, México", "cuentas": "instagram @pan"})
 
     def test_brief_first_then_ideas(self):
         out = radar.text()
@@ -115,6 +115,22 @@ class RadarTests(unittest.TestCase):
         self.assertEqual(radar.load()["ideas"], [])
         cli("perfil", "omitir")
         self.assertEqual(cli("radar", "--nicho", "Personalización")[0], 0)  # si no quiere responder, no se le bloquea
+
+    def test_asks_which_account_and_how_to_see_it(self):
+        self.assertIn("SIN NÚMEROS", radar.text())
+        results.record({"pieza": "r1", "plataforma": "instagram", "corte": "7d", "alcance": 5})
+        self.assertNotIn("SIN NÚMEROS", radar.text())
+        self.assertIn("@pan", radar.text())
+        self.assertNotIn("@pan", radar.text("Gimnasios"))
+        bp.save({"cuentas": ""})
+        code, out = cli("radar")
+        self.assertEqual(code, 2)
+        self.assertIn("capturas", out)
+        self.assertIn("contraseña", out)
+        self.assertEqual(cli("radar", "--nicho", "Gimnasios")[0], 0)
+        bp.save({"cuentas": "ninguna"})
+        code, out = cli("radar")
+        self.assertEqual((code, "SIN NÚMEROS" in out), (0, False))
 
     def test_card(self):
         code, out = cli("perfil", "tarjeta")

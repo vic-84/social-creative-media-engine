@@ -19,6 +19,7 @@ QUESTIONS = (
     ("cliente", "¿Quién te compra o te sigue?"),
     ("condiciones", "Si vendes: ¿pedido mínimo, tiempo de entrega y garantía?"),
     ("redes", "¿En qué redes publicas y qué buscas: ventas, seguidores, mensajes…?"),
+    ("cuentas", "¿Qué cuentas quieres que revise? Pasa el enlace o @usuario de cada una, tuyas o de otros."),
     ("tono", "¿Cómo te gusta hablar, y qué palabras o temas evitas?"),
 )
 KEYS = tuple(k for k, _ in QUESTIONS)
@@ -72,6 +73,20 @@ def forget() -> bool:
     return bool(found)
 
 
+ACCESS = ("elige cómo verla: a) abro tu navegador con tu sesión y solo leo (si aquí hay navegador), b) mandas capturas o el archivo de estadísticas, "
+          "c) reviso solo lo público, que suele ser poco. No me des tu contraseña")
+
+
+def account() -> str:
+    """Pedido de cuenta y acceso, cuando ya se conoce el negocio pero no qué cuenta revisar."""
+    return "\n".join([
+        "ALTO: falta saber qué cuenta revisar. Haz SOLO esta pregunta y espera la respuesta:",
+        f"  ¿Qué cuentas quieres que revise o evalúe? Pasa el enlace o @usuario, tuyas o de otros. Para la tuya, {ACCESS}.",
+        "Si el perfil ya menciona una cuenta, propónla para confirmar.",
+        "Guardar: perfil guardar cuentas=\"instagram @…; …\" · Si no quiere: perfil guardar cuentas=\"ninguna\"",
+    ])
+
+
 def essential() -> str:
     """Lo mínimo para investigar o dar ideas: sin esto se acaba suponiendo el negocio o el país."""
     return "\n".join([
@@ -79,8 +94,9 @@ def essential() -> str:
         "  1. ¿De qué trata tu cuenta y qué ofreces?",
         "  2. ¿En qué ciudad, estado y país trabajas, y en qué idioma publicas?",
         "  3. ¿Quién te compra o te sigue, y qué buscas ahora: seguidores, mensajes o ventas?",
+        f"  4. ¿Qué cuentas quieres que revise? Pasa el enlace o @usuario, tuyas o de otros. Para la tuya, {ACCESS}.",
         "Lo que sepas por la memoria del chat proponlo para confirmar; no lo des por respondido ni deduzcas el país por el idioma.",
-        "Guardar: perfil guardar nicho=\"…\" ofrece=\"…\" zona=\"…\" cliente=\"…\" redes=\"…\" · Si no quiere responder: perfil omitir",
+        "Guardar: perfil guardar nicho=\"…\" ofrece=\"…\" zona=\"…\" cliente=\"…\" redes=\"…\" cuentas=\"…\" · Si no quiere responder: perfil omitir",
     ])
 
 

@@ -108,9 +108,12 @@ def cmd_resultados(a):
 def cmd_radar(a):
     from . import radar
     from .errors import ValidationFailed
-    from .base_profile import essential, get
+    from .base_profile import account, essential, get
     if a.action in ("ver", "guardar") and get() is None:
         _print(essential())  # nunca se investiga con un negocio o un país supuestos
+        return 2
+    if a.action == "ver" and get().get("nicho") and not get().get("cuentas") and radar.is_own(a.nicho):
+        _print(account())
         return 2
     if a.action == "ver":
         _print(radar.text(a.nicho))

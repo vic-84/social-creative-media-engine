@@ -23,7 +23,7 @@ Rutas relativas a esta carpeta. CLI: `python scripts/scme.py <comando>` (Python 
 
 Al empezar cualquier pedido ejecuta `python scripts/scme.py perfil`. Si sale «PRIMERA VEZ» (código 2):
 
-- **Ideas, tendencias, calendario o «mi cuenta»:** pregunta antes de trabajar. `scme.py radar` da tres preguntas; hazlas, termina el mensaje y espera. No busques ni entregues ideas con datos supuestos.
+- **Ideas, tendencias, calendario o «mi cuenta»:** pregunta antes de trabajar. `scme.py radar` da las preguntas esenciales, incluida qué cuentas revisar y cómo verlas; hazlas, termina el mensaje y espera. Si no puedes ver una cuenta, dilo al principio y pide capturas. Nunca pidas contraseñas. No busques ni entregues ideas con datos supuestos.
 - **Pieza con tema dado:** haz las preguntas al inicio de tu respuesta, en un bloque corto y visible, y sigue con el pedido.
 - Si preguntaste y el siguiente mensaje no responde, vuelve a preguntar una vez, solo lo esencial. Lo que sepas por la memoria del chat o las preferencias se confirma, no se da por respondido. Nunca deduzcas el país por el idioma.
 - Si el usuario pega «Mi perfil para SCME: …», guárdalo y no preguntes.

@@ -46,6 +46,10 @@ def _niche(niche: str | None) -> tuple[str, bool]:
     return chosen, normalize(chosen) == normalize(own)
 
 
+def is_own(niche: str | None) -> bool:
+    return _niche(niche)[1]
+
+
 def _words(text: str) -> set[str]:
     clean = "".join(c if c.isalnum() else " " for c in normalize(text))
     # Raíz corta: «playera/playeras» y «ilusión/ilusiones» cuentan como la misma palabra.
@@ -148,10 +152,15 @@ def text(niche: str | None = None) -> str:
     niche, own = _niche(niche)
     data = load()
     mine = _of(data, niche)
+    accounts = (base_profile.get() or {}).get("cuentas", "") if own else ""
     fresh = [i for i in mine if i["estado"] == "nueva" and not _expired(i)]
     last = data["revisiones"].get(normalize(niche))
     age = (date.today() - _day(last, "revisión")).days if last else None
     out = [f"RADAR · {niche} · " + ("nunca revisado" if age is None else "revisado hoy" if age == 0 else f"última revisión hace {age} días")]
+    if accounts and normalize(accounts) != "ninguna":
+        out.append(f"Cuentas a revisar: {accounts}")
+        if not results.load():
+            out.append(f"  SIN NÚMEROS: pide acceso antes de recomendar; {base_profile.ACCESS}. Si no puedes verla, dilo al principio, no al final.")
     out += ["Ideas sin usar:", *map(_line, fresh)] if fresh else ["No hay ideas sin usar."]
     if age is None or age >= FRESH_DAYS or not fresh:
         profile = (base_profile.get() or {}) if own else {}

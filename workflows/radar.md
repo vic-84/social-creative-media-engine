@@ -2,7 +2,8 @@
 
 Para «dame ideas», «¿qué está funcionando?» o «investiga mi nicho». Sirve para cualquier nicho: sin `--nicho` usa el del perfil. No publica, no comenta y no entra a cuentas.
 
-1. `python scripts/scme.py radar`. Si dice «ALTO», haz esas tres preguntas, termina el mensaje y espera: no busques, no supongas y no des ideas «mientras tanto». Si hay ideas sin usar y vigentes, ofrécelas antes de buscar otra vez. Si dice «TOCA INVESTIGAR», sigue.
+1. `python scripts/scme.py radar`. Si dice «ALTO», haz esas preguntas, termina el mensaje y espera: no busques, no supongas y no des ideas «mientras tanto». Si hay ideas sin usar y vigentes, ofrécelas antes de buscar otra vez. Si dice «TOCA INVESTIGAR», sigue.
+   **Cuentas.** Confirma qué cuentas revisar y cómo verlas: navegador del usuario con su permiso, capturas o estadísticas exportadas, o solo lo público. Revísalas antes de recomendar (`workflows/analisis.md`, parte A). Una cuenta ajena se evalúa solo con lo público. Nunca pidas contraseñas. Si no pudiste ver una, dilo en la primera línea y pide capturas.
 2. **Busca** con las herramientas web disponibles (o delega en `scme-investigador`). Cubre los cuatro frentes que indica el comando, en la zona e idioma del perfil. Abre cada página antes de citarla.
    - Preguntas y quejas de la gente: foros, comentarios públicos, buscadores.
    - Formatos: compara cada pieza con la mediana de su propio perfil, no con el máximo.

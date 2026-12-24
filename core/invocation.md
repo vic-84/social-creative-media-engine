@@ -4,11 +4,11 @@ Implementación: `scripts/scme/invocation.py` (`python scripts/scme.py config �
 
 ## Datos base del usuario (solo la primera vez)
 
-`python scripts/scme.py perfil` muestra el perfil o, si nunca se preguntó, las siete preguntas y código 2. Implementación: `scripts/scme/base_profile.py`. Prueba: `tests/test_base_profile.py`.
+`python scripts/scme.py perfil` muestra el perfil o, si nunca se preguntó, las ocho preguntas y código 2. Implementación: `scripts/scme/base_profile.py`. Prueba: `tests/test_base_profile.py`.
 
 | Comando | Efecto |
 |---|---|
-| `perfil guardar nicho="…" ofrece="…"` | Guarda o cambia solo esas claves: `nicho` (única obligatoria), `ofrece`, `zona`, `cliente`, `condiciones`, `redes`, `tono`. Un valor vacío borra la clave |
+| `perfil guardar nicho="…" ofrece="…"` | Guarda o cambia solo esas claves: `nicho` (única obligatoria), `ofrece`, `zona`, `cliente`, `condiciones`, `redes`, `cuentas`, `tono`. Un valor vacío borra la clave |
 | `perfil tarjeta` | Una línea con el perfil para pegar en un chat o proyecto que no conserva archivos |
 | `perfil omitir` | No volver a preguntar |
 | `perfil borrar` | Elimina el perfil y sus versiones; solo si el usuario lo pide |
