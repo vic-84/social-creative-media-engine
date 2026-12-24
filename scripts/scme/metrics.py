@@ -9,9 +9,9 @@ from pathlib import Path
 from .util import load_json, now_iso, save_json
 
 NUM = ("alcance", "vistas", "tiempo_medio_seg", "duracion_seg", "compartidos", "guardados", "comentarios", "seguidores",
-       "visitas_perfil", "cotizaciones", "likes", "alcance_no_seguidores", "retencion")
+       "visitas_perfil", "cotizaciones", "likes", "alcance_no_seguidores", "retencion", "mensajes")
 MEASURES = tuple(k for k in NUM if k != "duracion_seg")
-RATES = ("seguidores", "guardados", "compartidos", "comentarios", "likes")
+RATES = ("seguidores", "guardados", "compartidos", "comentarios", "likes", "mensajes")
 CORTES = ("24h", "7d")
 
 
@@ -52,7 +52,7 @@ def load_csv(path) -> list[dict]:
                        "objetivo": (r.get("objetivo") or "").lower(), "corte": corte, "fuente": r.get("fuente") or "insights",
                        "duracion_seg": _num(r.get("duracion_seg")), "variable_prueba": r.get("variable_prueba", r.get("franja", "")),
                        "variante": r.get("variante", r.get("franja", ""))}
-                for k in ("id_publicacion", "fecha_publicacion", "hipotesis", "version"):
+                for k in ("id_publicacion", "fecha_publicacion", "hipotesis", "version", "cuenta", "tema", "gancho", "estilo", "pagada"):
                     if r.get(k):
                         rec[k] = r[k]
                 for k in MEASURES:
@@ -86,7 +86,7 @@ def enrich(r: dict) -> dict:
 
 OBJECTIVES = {"seguidores": "seguidores_por_mil", "guardados": "guardados_por_mil", "compartidos": "compartidos_por_mil",
               "comentarios": "comentarios_por_mil", "likes": "likes_por_mil", "tiempo medio": "retencion_media",
-              "tiempo_medio": "retencion_media", "cotizaciones": "cotizaciones"}
+              "tiempo_medio": "retencion_media", "cotizaciones": "cotizaciones", "mensajes": "mensajes_por_mil"}
 
 
 def _metric_for(objective) -> str:

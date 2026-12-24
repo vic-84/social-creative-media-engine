@@ -2,6 +2,23 @@
 
 Implementación: `scripts/scme/invocation.py` (`python scripts/scme.py config …`). Prueba: `tests/test_invocation.py`.
 
+## Datos base del usuario (solo la primera vez)
+
+`python scripts/scme.py perfil` muestra el perfil o, si nunca se preguntó, las siete preguntas y código 2. Implementación: `scripts/scme/base_profile.py`. Prueba: `tests/test_base_profile.py`.
+
+| Comando | Efecto |
+|---|---|
+| `perfil guardar nicho="…" ofrece="…"` | Guarda o cambia solo esas claves: `nicho` (única obligatoria), `ofrece`, `zona`, `cliente`, `condiciones`, `redes`, `tono`. Un valor vacío borra la clave |
+| `perfil tarjeta` | Una línea con el perfil para pegar en un chat o proyecto que no conserva archivos |
+| `perfil omitir` | No volver a preguntar |
+| `perfil borrar` | Elimina el perfil y sus versiones; solo si el usuario lo pide |
+
+- Se guarda en `~/.scme/` (o `SCME_HOME`), con versiones. Sirve en todos los proyectos y nunca se copia en ellos ni en sus ZIP.
+- `config` lo muestra antes del resultado. No cambia los parámetros: un tema ajeno al nicho se trabaja igual que sin perfil.
+- Es distinto de la marca (M23), que guarda paleta, tipografías y logotipo de una marca concreta.
+- `zona` decide mercado, moneda, fechas, competencia e idioma. No se deduce del idioma en que escribe el usuario.
+- Si falta un dato que la pieza necesita, se pregunta solo ese y se guarda. No se inventa.
+
 ## Formas de invocar
 
 1. **Sin parámetros** (`$social-creative-media-engine`). Ejecuta `python scripts/scme.py config`. Devuelve código 2 y el diálogo textual:

@@ -26,6 +26,8 @@ test: tests/test_metrics.py
 4. Si datos nuevos contradicen una regla, se baja de nivel o se descarta, con registro.
 5. Las reglas aprobadas se consultan en M02 y M13 como sugerencias, no como leyes.
 
+**Memoria entre publicaciones.** `scme.py resultados` (`scripts/scme/results.py`) guarda cada publicación por cuenta en `~/.scme/`, la analiza y muestra los hallazgos en `scme.py config`. Son sugerencias recalculadas con los datos vigentes, así que un hallazgo que deja de cumplirse desaparece solo. `learn` queda para pruebas A/B dentro de un proyecto. Prueba: `tests/test_results.py`.
+
 **Fallback.** Sin métricas: no se aprende; se mantiene el plan experimental.
 
 **Validación.** Cada regla tiene evidencia trazable a filas reales; historial no se reescribe.

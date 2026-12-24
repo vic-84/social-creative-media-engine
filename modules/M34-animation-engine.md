@@ -27,6 +27,8 @@ test: tests/test_styles.py
 
 **Motores v1.0.0.** FFmpeg: Ken Burns, paneos, fundidos, kinetic typography simple. Blender: animación 3D, órbita, exploded view, ensamblaje, voxel animado. IA de video: contrato (M21). Lip sync: bloqueado (sin motor).
 
+**InkWave (opcional).** Al exportar a InkWave hay dos técnicas de `real_animation` sin archivo: `procedural_2d` (animación 2D programada con bloque `scene2d` versionado: plantilla, acción, cámara, parámetros y eventos; la cámara va dentro, por eso `motion` es `still`) y `3d_scene` (animación 3D programada con Blender). Elegir 2D para una relación causal que cubre una plantilla instalada, diagrama para pasos o comparación, Blender para volumen y mecánica, video IA para movimiento generativo y archivo propio para evidencia real.
+
 **Fallback.** Técnica sin motor → la más cercana disponible, registrada en `degradations[]` con `kind` correcto.
 
 **Validación.** `validate-plan`: cada escena con `motion.kind` coherente con la técnica (catálogo) y `purpose` no vacío.

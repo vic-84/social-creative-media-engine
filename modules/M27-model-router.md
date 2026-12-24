@@ -34,6 +34,8 @@ test: tests/test_router.py
 
 **Procedimiento.** `scme.py route <capacidad> [--private] [--blender-scene <escena>]`; si el primero no está disponible se pasa al siguiente y se registra la degradación. En video, Blender solo cuenta si se indica una escena aplicable al contenido (voxel_build, orbit_object, exploded_view, planet_system); sin ella se salta con estado `sin_escena_aplicable` y el fallback honesto es `camera_move_on_still`.
 
+**Salida a InkWave (opcional).** Si la pieza se monta en InkWave, la selección por escena la hace la app con sus reglas locales: SCME solo declara `engine_policy: "hybrid"` o `visual: "auto"` (ver `adapters/inkwave.md`) y conserva cualquier visual explícito. El motivo de cada elección vuelve en `--verify-import` (`engines`, `reasons`). Sin InkWave, esta cadena no cambia.
+
 **Fallback.** Cadena agotada → `blocked` con lo que falta para desbloquear.
 
 **Validación.** Nunca elige un motor `ausente`; nunca uno de pago sin autorización.

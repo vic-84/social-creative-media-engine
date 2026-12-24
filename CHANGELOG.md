@@ -1,5 +1,13 @@
 # Cambios
 
+## En evaluación · Perfil base · 2026-12-23
+
+- El radar se detiene y hace tres preguntas si no conoce la cuenta: en una prueba supuso el negocio y el país. `perfil tarjeta` da una línea para llevar el perfil al chat.
+- `scme.py radar`: ideas con fuente y fecha para cualquier nicho; recuerda las dadas y las publicadas para no repetir. Se ejecuta a petición, no se programa solo.
+- `scme.py inkwave --autonomo`: JSON que InkWave genera completo, sin pedir imágenes, videos ni modelos. Se detiene ante material real o diagramas sin etiquetas. El adaptador acepta las voces cdmx, serena y aiden y los subtítulos box, light_box y xlarge de la app.
+- `scme.py resultados`: memoria de resultados por cuenta, para cualquier nicho. Analiza cada publicación, separa lo que funciona del azar y lo muestra al crear la siguiente. Nueva métrica `mensajes`.
+- `scme.py perfil`: siete datos base que se preguntan una sola vez (nicho, qué ofrece, zona e idioma, cliente, condiciones, redes, tono). Se guardan en `~/.scme/`, sirven en todos los proyectos y no limitan los temas.
+
 ## En evaluación · Voice Engine V2 · 2026-12-03
 
 - 2026-12-06: motor opcional Qwen3-TTS en GPU (`engine qwen`) con cinco voces aprobadas a oído: qwen-serena, qwen-aiden, qwen-vd-cdmx, qwen-vd-guadalajara y qwen-vd-narrador. Proceso aislado `adapters/qwen_worker.py`; sin caída a CPU; nunca entra solo en auto. Aviso «revisar a oído» para palabras conocidas (panel). Pendiente: prueba de pronunciación con el vocabulario de serigrafía.

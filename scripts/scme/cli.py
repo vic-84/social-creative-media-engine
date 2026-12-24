@@ -34,8 +34,13 @@ def cmd_detect(a):
 
 
 def cmd_config(a):
+    from . import radar, results
+    from .base_profile import notice
     from .invocation import dialog, resolve
     cfg = resolve(a.tokens)
+    for text in () if a.json else (notice(), results.notice(), radar.notice()):
+        if text:
+            print(text + "\n")
     if cfg["invocation"] == "vacia" or cfg["missing"]:
         print(dialog())
         if a.json:
@@ -56,6 +61,69 @@ def _config_text(cfg):
     lines += [f"  - {d['parametro']} = {d['valor']} ({d['origen']}): {d['motivo']}" for d in cfg["decisions"]]
     lines.append("Módulos a cargar: " + ", ".join(cfg["modules"]))
     return "\n".join(lines)
+
+
+def cmd_perfil(a):
+    from . import base_profile as bp
+    from .errors import ValidationFailed
+    if a.action == "guardar":
+        if not a.values or any("=" not in v for v in a.values):
+            raise ValidationFailed("Escribe los datos como clave=valor.", action="Claves: " + ", ".join(bp.KEYS) + ".")
+        _print(bp.summary(bp.save(dict(v.split("=", 1) for v in a.values), a.reason)))
+    elif a.action == "tarjeta":
+        _print(bp.card())
+    elif a.action == "omitir":
+        _print("Se conserva el perfil que ya existe." if not bp.skip().get("omitido") else "Listo: no se volverá a preguntar.")
+    elif a.action == "borrar":
+        _print("Perfil borrado." if bp.forget() else "No había perfil.")
+    else:
+        _print(bp.notice() or "El usuario prefirió no dar datos base.")
+        return 0 if bp.get() else 2
+
+
+def cmd_resultados(a):
+    from . import results
+    from .errors import ValidationFailed
+    if a.action == "registrar":
+        if any("=" not in v for v in a.values) or not (a.values or a.project):
+            raise ValidationFailed("Escribe los datos como clave=valor.", action="Ejemplo: pieza=reel-01 plataforma=instagram corte=7d alcance=900 guardados=20")
+        values = dict(v.split("=", 1) for v in a.values)
+        values.update({k: v for k, v in (("cuenta", a.cuenta), ("corte", a.corte)) if v})
+        _print(results.record(values, a.project))
+    elif a.action == "importar":
+        if len(a.values) != 1:
+            raise ValidationFailed("Indica un archivo CSV.")
+        _print(results.import_csv(a.values[0], a.cuenta, a.corte, a.plataforma))
+    elif a.action == "borrar":
+        if len(a.values) != 1:
+            raise ValidationFailed("Indica el nombre de una publicación.")
+        _print(f"Publicaciones borradas: {results.remove(a.values[0], a.cuenta)}")
+    else:
+        from .util import normalize
+        posts = [p for p in results.load() if not a.cuenta or p["cuenta"] == normalize(a.cuenta)]
+        _print([{"cuenta": c, "plataforma": p, **results.analyze(g, a.meta)} for (c, p), g in results.groups(posts).items()] if a.json
+               else results.text(posts, a.meta))
+
+
+def cmd_radar(a):
+    from . import radar
+    from .errors import ValidationFailed
+    from .base_profile import essential, get
+    if a.action in ("ver", "guardar") and get() is None:
+        _print(essential())  # nunca se investiga con un negocio o un país supuestos
+        return 2
+    if a.action == "ver":
+        _print(radar.text(a.nicho))
+        return 0
+    if len(a.values) != 1:
+        raise ValidationFailed("Indica " + ("un archivo JSON." if a.action == "guardar" else "el número de una idea."))
+    if a.action == "guardar":
+        rep = radar.save(load_json(a.values[0]), a.nicho)
+        _print("\n".join([f"Ideas nuevas: {len(rep['nuevas'])}", *(f"  {i['id']}. {i['titulo']}" for i in rep["nuevas"]),
+                          *(f"  Omitida «{r['titulo']}»: {r['motivo']}" for r in rep["repetidas"])]))
+    else:
+        idea = radar.mark(a.values[0], {"usar": "usada", "descartar": "descartada", "recuperar": "nueva"}[a.action])
+        _print(f"{idea['id']}. {idea['titulo']}: {idea['estado']}")
 
 
 def cmd_init(a):
@@ -269,10 +337,12 @@ def cmd_inkwave(a):
     from .adapters import inkwave
     plan = load_json(Path(a.project) / "plan.json")
     lang = a.language or load_json(Path(a.project) / "project.json", default={}).get("params", {}).get("idioma")
-    pkg, path = inkwave.build_package(plan, a.project, style=a.style, music=a.music, production=a.production, output=a.output,
-                                      language=lang, generate_missing=a.generate_missing)
+    pkg, path = inkwave.build_package(plan, a.project, style=a.style, music=a.music, production=a.production or ("ai_video" if a.autonomo else "cinematic"), output=a.output,
+                                      language=lang, generate_missing=a.generate_missing, engine_policy=a.engine_policy, standalone=a.autonomo)
     errors = inkwave.validate_package(pkg, path.parent)
     result = {"package": str(path), "contract_errors": errors}
+    if a.autonomo:
+        result["avisos"] = inkwave.standalone_notes(pkg)
     if a.verify_import:
         result["app_import"] = inkwave.verify_import(path, path.parent)
     _print(result)
@@ -457,6 +527,13 @@ def build_parser():
 
     s = add("detect", cmd_detect, "Detectar herramientas (T01)"); s.add_argument("--json", action="store_true"); s.add_argument("--out"); s.add_argument("--fast", action="store_true")
     s = add("config", cmd_config, "Resolver la invocación"); s.add_argument("tokens", nargs="*"); s.add_argument("--project"); s.add_argument("--json", action="store_true")
+    s = add("perfil", cmd_perfil, "Datos base del usuario (se preguntan una vez)")
+    s.add_argument("action", nargs="?", default="ver", choices=["ver", "guardar", "omitir", "borrar", "tarjeta"]); s.add_argument("values", nargs="*"); s.add_argument("--reason", default="")
+    s = add("resultados", cmd_resultados, "Memoria de resultados: qué publicaciones funcionan")
+    s.add_argument("action", nargs="?", default="ver", choices=["ver", "registrar", "importar", "borrar"]); s.add_argument("values", nargs="*")
+    s.add_argument("--project"); s.add_argument("--cuenta"); s.add_argument("--plataforma"); s.add_argument("--corte", choices=["24h", "7d", "total"]); s.add_argument("--meta"); s.add_argument("--json", action="store_true")
+    s = add("radar", cmd_radar, "Radar de nicho: ideas nuevas con evidencia, sin repetir")
+    s.add_argument("action", nargs="?", default="ver", choices=["ver", "guardar", "usar", "descartar", "recuperar"]); s.add_argument("values", nargs="*"); s.add_argument("--nicho")
     s = add("init", cmd_init, "Crear proyecto"); s.add_argument("project"); s.add_argument("tokens", nargs="*")
     s = add("modules", cmd_modules, "Registro de módulos"); s.add_argument("--rebuild", action="store_true"); s.add_argument("--validate", action="store_true"); s.add_argument("--activation", nargs=2)
     s = add("styles", cmd_styles, "Catálogos"); s.add_argument("--markdown", action="store_true"); s.add_argument("--validate", action="store_true"); s.add_argument("--suggest"); s.add_argument("--id")
@@ -489,8 +566,10 @@ def build_parser():
     s.add_argument("--role", default="scene_visual"); s.add_argument("--scene", type=int); s.add_argument("--origin", default="usuario"); s.add_argument("--license"); s.add_argument("--permission")
     s = add("rights", cmd_rights, "Derechos (M29)"); s.add_argument("project")
     s = add("inkwave", cmd_inkwave, "Paquete inkwave-1"); s.add_argument("project"); s.add_argument("--style", default="tech", choices=["brand", "warm", "tech"]); s.add_argument("--music", action="store_true"); s.add_argument("--verify-import", action="store_true")
-    s.add_argument("--production", default="cinematic", choices=["cinematic", "explainer", "cartoon", "ai_video", "product", "classic"]); s.add_argument("--output", default="vertical", choices=["vertical", "portrait", "square", "landscape"])
+    s.add_argument("--production", help="cinematic por defecto; ai_video con --autonomo", choices=["cinematic", "explainer", "cartoon", "ai_video", "product", "animation3d", "classic"]); s.add_argument("--output", default="vertical", choices=["vertical", "portrait", "square", "landscape"])
     s.add_argument("--language", help="es-MX o en-US; por defecto el idioma del proyecto"); s.add_argument("--generate-missing", choices=["flux"], help="que InkWave genere las escenas de kind «generada» sin archivo")
+    s.add_argument("--autonomo", action="store_true", help="JSON que InkWave genera por completo: no pide imágenes, videos ni modelos")
+    s.add_argument("--engine-policy", choices=["manual", "hybrid"], help="hybrid: InkWave elige el motor de cada escena sin visual propio y guarda el motivo")
     s = add("validate-deliverables", cmd_validate_deliverables, "Validar entregables (T10)"); s.add_argument("project")
     s = add("package-project", cmd_package_project, "ZIP del proyecto"); s.add_argument("project"); s.add_argument("--out"); s.add_argument("--no-audio", action="store_true"); s.add_argument("--include-audio", action="store_true", help="Incluir audio tras verificar permisos y privacidad")
     s = add("package-skill", cmd_package_skill, "ZIP distribuible de la skill"); s.add_argument("--out", required=True)

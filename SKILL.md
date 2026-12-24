@@ -13,11 +13,35 @@ Rutas relativas a esta carpeta. CLI: `python scripts/scme.py <comando>` (Python 
 
 | Forma | Qué hacer |
 |---|---|
-| Sin parámetros | Mostrar la configuración asistida (`python scripts/scme.py config` imprime el diálogo textual con los valores por defecto) y pedir el tema si falta. No fingir una interfaz gráfica. |
+| Sin parámetros | Mostrar la configuración asistida (`python scripts/scme.py config` imprime el diálogo textual con los valores por defecto) y pedir el tema si falta. Responde en 6 líneas como máximo: qué cuenta reconoces, qué harás por defecto y una pregunta («¿Qué tema, o te doy ideas?»). Sin tabla, sin bloque Estado y sin claves internas. No fingir una interfaz gráfica. |
 | Directa (`tema=… formato=carrusel estilo=acuarela voz=propia`) | Respetar cada parámetro explícito; completar el resto con valores inteligentes. |
 | Inteligente (solo tema/objetivo en lenguaje natural) | Inferir parámetros y declarar las decisiones relevantes con su motivo. |
 
 `python scripts/scme.py config tema="…" [clave=valor…]` resuelve los parámetros, separa los explícitos de los inferidos y escribe `project.json`. Detalle de claves, sinónimos y valores por defecto: `core/invocation.md`.
+
+### Primera vez: datos base
+
+Al empezar cualquier pedido ejecuta `python scripts/scme.py perfil`. Si sale «PRIMERA VEZ» (código 2):
+
+- **Ideas, tendencias, calendario o «mi cuenta»:** pregunta antes de trabajar. `scme.py radar` da tres preguntas; hazlas, termina el mensaje y espera. No busques ni entregues ideas con datos supuestos.
+- **Pieza con tema dado:** haz las preguntas al inicio de tu respuesta, en un bloque corto y visible, y sigue con el pedido.
+- Si preguntaste y el siguiente mensaje no responde, vuelve a preguntar una vez, solo lo esencial. Lo que sepas por la memoria del chat o las preferencias se confirma, no se da por respondido. Nunca deduzcas el país por el idioma.
+- Si el usuario pega «Mi perfil para SCME: …», guárdalo y no preguntes.
+
+Guarda con `perfil guardar clave="valor"`; si no quiere responder, `perfil omitir`. En un chat sin disco permanente, tras guardar ejecuta `perfil tarjeta` y entrega esa línea: pegada en las instrucciones de un proyecto o en otro chat, evita repetir las preguntas. Si ya hay perfil, no vuelvas a preguntar: úsalo en las piezas de su nicho y, cuando pida ideas sin dar tema, propónlas de su nicho. Si pide otro tema, hazlo normal sin meter su negocio. Guarda solo lo que el usuario dijo; cuando corrija un dato, actualízalo. Detalle en `core/invocation.md`.
+
+### Cada publicación mejora la siguiente
+
+Vale para cualquier nicho: cada cuenta se compara solo consigo misma. Detalle en `workflows/analisis.md`.
+
+1. **Antes de crear:** `scme.py config` muestra lo aprendido de la cuenta. Úsalo en formato, gancho, estilo y duración, di en una línea qué usaste y cambia una sola cosa por pieza. Lo que pida el usuario manda. Un `PATRÓN` se aplica por defecto; una `pista` se prueba; sin diferencia clara, dilo y propone una prueba.
+2. **Al publicarse:** `resultados registrar --project <p> fecha=AAAA-MM-DD`. Toma los rasgos de la pieza.
+3. **A las 24 h y a los 7 días:** pide los números que `config` indique como pendientes y regístralos.
+4. **«Analiza mi perfil» o «¿qué publico ahora?»:** sigue `workflows/analisis.md` y termina con UNA recomendación lista para producir.
+
+### Ideas nuevas con evidencia
+
+Si pide ideas, tendencias o «investiga mi nicho», ejecuta `scme.py radar` y sigue `workflows/radar.md`. Recuerda lo ya dado y publicado para no repetir, y sirve para otro nicho con `--nicho "…"`. Cada idea lleva fuente y fecha.
 
 **Por defecto:** Reel · público general · objetivo según el tema · duración inteligente · estilo y animación inteligentes · voz sintética genérica · modo **completo** · investigación y validación activas · español · plataforma según la solicitud (sin asumir acceso a cuentas).
 
@@ -39,9 +63,9 @@ Antes de generar nada: `python scripts/scme.py detect` (T01). Lo que no esté di
 
 | Etapa | Leer | Ejecutar |
 |---|---|---|
-| Configuración | `core/invocation.md` | `scme.py config`, `scme.py init` |
+| Configuración | `core/invocation.md` | `scme.py perfil`, `scme.py config`, `scme.py init` |
 | Diagnóstico | `adapters/README.md` | `scme.py detect` |
-| Investigación | `modules/M01`, `M20`, `M12` | — |
+| Investigación | `modules/M01`, `M20`, `M12`; `workflows/radar.md` | `scme.py radar`, `scme.py validate-research` |
 | Estrategia / calendario | `modules/M02`, `M32`, `M25`; `workflows/estrategia.md` o `calendario.md` | `scme.py calendar` |
 | Guion | `modules/M03`, `M12`–`M19`; `templates/plan.example.json` | `scme.py validate-plan` |
 | Dirección artística | `modules/M05`, `M33`–`M38`; `styles/visual-styles.md`, `styles/animations.md` | `scme.py styles` |
@@ -50,7 +74,7 @@ Antes de generar nada: `python scripts/scme.py detect` (T01). Lo que no esté di
 | Montaje | `modules/M07`, `M26`; `core/deliverables.md` | `scme.py render-reel`, `scme.py carousel`, `scme.py inkwave` |
 | Validación / entrega | `modules/M09`, `M29`, `M31`; `core/technical.md` (T10) | `scme.py validate-deliverables`, `scme.py package-project` |
 | Publicación | `modules/M10`; regla 13 | `scme.py approve` (solo registra la aprobación del usuario) |
-| Métricas / aprendizaje | `modules/M11`, `M30`; `workflows/analisis.md` | `scme.py metrics` |
+| Métricas / aprendizaje | `modules/M11`, `M30`; `workflows/analisis.md` | `scme.py resultados`, `scme.py metrics` |
 | Marca | `modules/M23` | `scme.py brand …` |
 
 Para dudas sobre los 42 módulos: `modules/README.md` (índice) y `modules/registry.json` (dependencias). Origen y caso de referencia: `references/REFERENCE-MAP.md`. Trazabilidad: `references/traceability.md`.
@@ -78,7 +102,7 @@ Para dudas sobre los 42 módulos: `modules/README.md` (índice) y `modules/regis
 - **Reel/video:** 1080×1920; escenas de 4–30 s enteros (hasta 40 s con justificación); gancho en la primera escena (primeros 2–3 s); narración estimada a ~2 palabras/s y validada con el audio real.
 - **Carrusel:** 7 láminas por defecto, 1080×1350, portada, una idea por lámina, conclusión/CTA, PNG finales con texto dentro del margen seguro.
 - **Paquete:** fuentes, originales numerados, `manifest.json`, ZIP y MP4 o proyecto editable cuando sea posible. Sin motor: paquete parcial con estado explícito.
-- **Adaptador InkWave (opcional):** `inkwave-1`, salida 1080×1920, suma de segundos = duración, recursos existentes; verificar importación real antes de afirmar compatibilidad (`adapters/inkwave.md`).
+- **Adaptador InkWave (opcional):** `inkwave-1`, salida 1080×1920, suma de segundos = duración, recursos existentes; verificar importación real antes de afirmar compatibilidad (`adapters/inkwave.md`). Si InkWave debe generar el video, `scme.py inkwave <p> --autonomo`: el JSON no pide archivos.
 
 ## 6. Revisores independientes (opcionales)
 
@@ -92,4 +116,4 @@ Si la plataforma admite subagentes, delega en ellos; si no, aplica tú las misma
 
 ## 7. Cierre de cada entrega
 
-Termina con un bloque **Estado**: ejecutado · verificado (con el comando o archivo que lo prueba) · pendiente · bloqueado (y por qué) · aprobaciones que faltan. `python scripts/scme.py status <proyecto>` lo genera a partir de checkpoints, manifest y log.
+Solo cuando se produjo o cambió algo; en preguntas, ideas o configuración basta una respuesta corta. Nombra las publicaciones por tema y fecha, no por su código. Termina con un bloque **Estado**: ejecutado · verificado (con el comando o archivo que lo prueba) · pendiente · bloqueado (y por qué) · aprobaciones que faltan. `python scripts/scme.py status <proyecto>` lo genera a partir de checkpoints, manifest y log.

@@ -19,21 +19,28 @@ from ..util import load_json, run, save_json, word_count
 STYLES = ("brand", "warm", "tech")  # estilos del adaptador, no del catálogo artístico
 MOTIONS_MASTER = ("zoom_in", "zoom_out", "still")
 MOTIONS_APP = MOTIONS_MASTER + ("pan_left", "pan_right")
-PRODUCTIONS = ("cinematic", "explainer", "cartoon", "ai_video", "product", "carousel", "classic")
+PRODUCTIONS = ("cinematic", "explainer", "cartoon", "ai_video", "product", "carousel", "animation3d", "classic")
 OUTPUTS = ("vertical", "portrait", "square", "landscape")
 EXTENSIONS = (".jpg", ".jpeg", ".png", ".mp4")
 LANGUAGES = ("es-MX", "en-US")
 DIAGRAMS = {"steps": 3, "compare": 2, "focus": 3}  # etiquetas que pide cada diagrama animado
 LIBRARY = ("card", "presenter", "kitchen", "ingredients", "blender", "serve", "stomach", "intestine", "colon", "microbiota", "water", "calendar",
            "3d_planet", "3d_cartoon")
-VISUALS = ("file", "ai_video", "3d_product", *DIAGRAMS, *LIBRARY)
-DEFAULT_VISUALS = {"explainer": "steps", "cartoon": "3d_cartoon", "product": "3d_product"}
+# Motores sin archivo (P5): 2D programada con bloque scene2d versionado, 3D programada con Blender y «auto»,
+# que deja a InkWave elegir el motor por escena y guardar el motivo (no lo decide SCME).
+ENGINES = ("procedural_2d", "3d_scene")
+VISUALS = ("file", "ai_video", "3d_product", *DIAGRAMS, *LIBRARY, *ENGINES, "auto")
+DEFAULT_VISUALS = {"explainer": "steps", "cartoon": "3d_cartoon", "product": "3d_product", "animation3d": "3d_scene"}
+POLICIES = ("manual", "hybrid")
+SCENE2D_VERSION = 1  # versión del bloque scene2d que conoce este adaptador (docs/CONTRATO-SCENE2D-V1.md de la app)
+NO_IMAGE_2D = ("image", "image_generation", "image_seed", "reference_scene", "animation_prompt")
 GENERATED = ("flux", "continuity")
 CHOICES = {"language": LANGUAGES, "visual": VISUALS, "image_generation": GENERATED, "animation_quality": ("fast", "detail"),
+           "scene3d_quality": ("fast", "detail"),
            "animation_interpolation": ("off", "rife"), "animation_upscale": ("off", "photo", "cartoon"),
-           "narration_voice": ("dora", "alex", "santa", "bruno", "leo", "lucia"), "narration_style": ("natural", "warm", "dynamic"),
-           "caption_style": ("default", "contrast", "yellow", "hidden"), "caption_size": ("small", "normal", "large")}
-FREE = ("animation_prompt", "image_seed", "reference_scene", "labels")  # validados aparte
+           "narration_voice": ("dora", "alex", "santa", "bruno", "leo", "lucia", "cdmx", "serena", "aiden"), "narration_style": ("natural", "warm", "dynamic"),
+           "caption_style": ("default", "contrast", "yellow", "box", "light_box", "hidden"), "caption_size": ("small", "normal", "large", "xlarge")}
+FREE = ("animation_prompt", "image_seed", "reference_scene", "labels", "scene2d", "scene3d", "scene3d_voice")  # validados aparte
 BAD_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 
@@ -62,14 +69,60 @@ def _motion(scene: dict) -> str:
     return "still" if (scene.get("visual") or {}).get("kind") in ("clip_real", "render_3d") else "zoom_in"
 
 
+def _standalone(plan: dict) -> dict:
+    """Copia del plan en la que cada escena la genera InkWave. Una foto o clip real y un diagrama nunca se cambian por una imagen inventada."""
+    scenes, blocked = [], []
+    for s in plan["scenes"]:
+        visual, extra = s.get("visual") or {}, dict(s.get("inkwave") or {})
+        own, mode, kind = extra.get("visual"), extra.get("image_generation"), visual.get("kind")
+        parts = ((extra.get("scene3d") or {}).get("objects") or []) if isinstance(extra.get("scene3d"), dict) else []
+        if any(isinstance(o, dict) and o.get("kind") == "model" for o in parts):
+            blocked.append(f"{s['n']} (modelo 3D de la biblioteca)")
+        elif own in (*DIAGRAMS, *LIBRARY, *ENGINES) or mode in GENERATED:
+            pass
+        elif own == "auto" or kind in ("foto_real", "clip_real", "diagrama", "texto"):
+            blocked.append(f"{s['n']} ({'visual auto' if own == 'auto' else kind})")
+        else:
+            extra["image_generation"] = "flux"
+            if own == "3d_product":
+                extra["visual"] = "ai_video"
+        if extra.get("image_generation") in GENERATED and extra.get("visual") in (None, "ai_video"):
+            extra["visual"] = "ai_video"
+            move = (s.get("motion") or {}).get("prompt")
+            if move:
+                extra.setdefault("animation_prompt", move)
+        scenes.append({**s, "inkwave": extra})
+    if blocked:
+        raise ValidationFailed("InkWave no puede generar sola las escenas: " + ", ".join(blocked) + ".",
+                               action="Foto o clip real: usa el JSON con archivos (sin --autonomo) o cambia la escena. Diagrama: scenes[].inkwave visual steps, "
+                                      "compare o focus con labels. Texto: visual card.")
+    return {**plan, "scenes": scenes}
+
+
+def standalone_notes(pkg: dict) -> list[str]:
+    """Lo que el contrato acepta pero suele dar un video flojo."""
+    made = [(i, s) for i, s in enumerate(pkg["scenes"], 1) if s.get("image_generation") in GENERATED]
+    notes = []
+    still = [str(i) for i, s in made if s.get("visual") == "ai_video" and not s.get("animation_prompt")]
+    if still:
+        notes.append(f"Escenas {', '.join(still)}: falta motion.prompt; InkWave no sabrá qué debe moverse.")
+    if len(made) > 1 and not any(s["image_generation"] == "continuity" for _, s in made):
+        notes.append("Ninguna escena usa continuity: si un personaje u objeto se repite, saldrá distinto en cada una.")
+    return notes
+
+
 def build_package(plan: dict, project_dir, style: str = "tech", music: bool = False, production: str = "cinematic",
-                  output: str = "vertical", motions=MOTIONS_MASTER, language: str | None = None, generate_missing: str | None = None) -> tuple[dict, Path]:
+                  output: str = "vertical", motions=MOTIONS_MASTER, language: str | None = None, generate_missing: str | None = None,
+                  engine_policy: str | None = None, standalone: bool = False) -> tuple[dict, Path]:
     """Crea <proyecto>/inkwave/ con el JSON y copias de los recursos con nombre sin ruta.
 
     `scenes[].inkwave` (opcional) lleva los campos propios de la app (visual, image_generation, animation_*, labels, voz, subtítulos…).
     `generate_missing="flux"` pide a InkWave generar solo las escenas de kind «generada» sin archivo: nunca sustituye fotos o clips reales
     ni diagramas (M06).
+    `standalone=True` hace un JSON que InkWave genera completo, sin pedir archivos; si una escena los necesita, se detiene y lo dice.
     """
+    if standalone:
+        plan = _standalone(plan)
     lang = language_code(language)
     project_dir = Path(project_dir)
     manifest = load_json(project_dir / "manifest.json", default={"assets": []})
@@ -81,7 +134,7 @@ def build_package(plan: dict, project_dir, style: str = "tech", music: bool = Fa
     folder.mkdir(exist_ok=True)
     scenes = []
     for s in plan["scenes"]:
-        asset = by_scene.get(s["n"])
+        asset = None if standalone else by_scene.get(s["n"])
         visual, extra = s.get("visual") or {}, dict(s.get("inkwave") or {})
         unknown = sorted(set(extra) - set(CHOICES) - set(FREE))
         if unknown:
@@ -92,7 +145,7 @@ def build_package(plan: dict, project_dir, style: str = "tech", music: bool = Fa
             extra["image_generation"] = "flux"
         if extra.get("image_generation") in GENERATED and production != "ai_video":
             extra.setdefault("visual", "file")  # en explainer/cartoon/product la app pondría un visual sin imagen
-        uses_file = extra.get("image_generation") not in GENERATED and own in (None, "file", "ai_video", "3d_product")
+        uses_file = extra.get("image_generation") not in GENERATED and own in (None, "file", "ai_video", "3d_product", "auto")
         image = ""
         if asset and uses_file:
             src = project_dir / asset["path"]
@@ -101,6 +154,10 @@ def build_package(plan: dict, project_dir, style: str = "tech", music: bool = Fa
         motion = _motion(s)
         if motion not in motions:
             motion = "zoom_in" if motion.startswith("pan") else "still"
+        if own == "procedural_2d":
+            motion = "still"  # la cámara va en scene2d.camera; el montaje no añade otro movimiento
+        if standalone and extra.get("visual") == "ai_video":
+            motion = "still"  # el movimiento lo genera la IA; un zoom encima lo duplica
         scenes.append({"title": (s.get("title") or s.get("on_screen_text") or s.get("role", "Escena")).strip()[:75],
                        "seconds": s["seconds"], "narration": _clean_narration(s.get("narration", "")), "image": image,
                        "visual_description": ((visual.get("prompt") if extra.get("image_generation") in GENERATED else None)
@@ -110,6 +167,10 @@ def build_package(plan: dict, project_dir, style: str = "tech", music: bool = Fa
            "sources": [{"title": x.get("title"), "url": x.get("url")} for x in plan.get("sources", [])]}
     if lang:
         pkg["language"] = lang
+    if engine_policy:
+        if engine_policy not in POLICIES:
+            raise ValidationFailed(f"engine_policy «{engine_policy}» no admitida.", action="Usa manual o hybrid.")
+        pkg["engine_policy"] = engine_policy
     path = save_json(folder / "inkwave-1.json", pkg)
     return pkg, path
 
@@ -134,6 +195,9 @@ def validate_package(pkg: dict, folder=None, motions=MOTIONS_APP) -> list[str]:
         e.append("output no admitido.")
     if pkg.get("language", "es-MX") not in LANGUAGES:
         e.append("language debe ser es-MX o en-US.")
+    policy = pkg.get("engine_policy", "manual")
+    if policy not in POLICIES:
+        e.append("engine_policy debe ser manual o hybrid.")
     scenes = pkg.get("scenes")
     if not isinstance(scenes, list) or not 1 <= len(scenes) <= 40:
         return e + ["Entre 1 y 40 escenas."]
@@ -159,8 +223,35 @@ def validate_package(pkg: dict, folder=None, motions=MOTIONS_APP) -> list[str]:
                 e.append(f"Escena {i}: {key} no admitido ({s[key]}).")
         production = pkg.get("production", "cinematic")
         still = Path(name).suffix.lower() in EXTENSIONS[:3]
+        if s.get("visual") == "auto" or ("visual" not in s and policy == "hybrid"):
+            # InkWave elige el motor con sus reglas; aquí solo se comprueba un archivo propio, si lo hay.
+            if name and (BAD_NAME.search(name) or Path(name).name != name or Path(name).suffix.lower() not in EXTENSIONS):
+                e.append(f"Escena {i}: image debe ser un nombre de archivo JPG, JPEG, PNG o MP4 sin ruta.")
+            elif name and folder is not None and not (Path(folder) / name).is_file():
+                e.append(f"Escena {i}: no existe {name} en la carpeta.")
+            continue
         visual = s.get("visual") or ("ai_video" if production == "ai_video" and (still or not name) else "file" if name
                                      else DEFAULT_VISUALS.get(production, "file"))
+        if visual == "procedural_2d":
+            used = [key for key in NO_IMAGE_2D if s.get(key) not in (None, "")]
+            if used:
+                e.append(f"Escena {i}: procedural_2d se dibuja sola; quita {', '.join(used)}.")
+            if s.get("motion", "still") != "still":
+                e.append(f"Escena {i}: procedural_2d necesita motion still (la cámara va en scene2d.camera).")
+            spec = s.get("scene2d")
+            if not isinstance(spec, dict) or type(spec.get("version")) is not int or not isinstance(spec.get("template"), str):
+                e.append(f"Escena {i}: procedural_2d necesita un bloque scene2d con version y template.")
+            elif spec["version"] > SCENE2D_VERSION:
+                e.append(f"Escena {i}: scene2d versión {spec['version']}; este adaptador conoce hasta la {SCENE2D_VERSION}.")
+            continue
+        if visual == "3d_scene":
+            if name:
+                e.append(f"Escena {i}: 3d_scene no usa una imagen externa.")
+            if "scene3d" in s and not isinstance(s["scene3d"], dict):
+                e.append(f"Escena {i}: scene3d debe ser un objeto.")
+            if "scene3d_voice" in s and type(s["scene3d_voice"]) is not bool:
+                e.append(f"Escena {i}: scene3d_voice debe ser true o false.")
+            continue
         mode = s.get("image_generation")
         prompt = s.get("animation_prompt", "")
         if not isinstance(prompt, str) or len(prompt) > 2000:
@@ -219,7 +310,10 @@ try:
     print(json.dumps({"ok": True, "title": r["title"], "scenes": len(r["scenes"]), "duration": sum(s["seconds"] for s in r["scenes"]),
                       "motions": [s["motion"] for s in r["scenes"]], "production": r["production"], "output": r["output"],
                       "visuals": [s["visual"] for s in r["scenes"]], "languages": [s.get("language") for s in r["scenes"]],
-                      "generation": [s.get("image_generation") for s in r["scenes"]]}))
+                      "generation": [s.get("image_generation") for s in r["scenes"]],
+                      "engines": [(s.get("engine") or {}).get("rule") for s in r["scenes"]],
+                      "reasons": [(s.get("engine") or {}).get("reason") for s in r["scenes"]],
+                      "scene2d": [(s.get("scene2d") or {}).get("action") for s in r["scenes"]]}))
 except ValueError as exc:
     print(json.dumps({"ok": False, "error": str(exc)}))
 """
